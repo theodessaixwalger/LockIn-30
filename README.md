@@ -19,7 +19,7 @@ pas de connexion nécessaire : toutes les données restent sur l'appareil, dans 
 | Animations | Reanimated 4 (entrées, anneaux, chiffres du minuteur) |
 | Effets | `expo-blur` (verre), `react-native-svg` (anneaux, lumière d'ambiance) |
 | Sélecteurs | `@react-native-community/datetimepicker` (natif) |
-| Tests | `node:test` exécuté avec `tsx` (aucune dépendance de test en plus) |
+| Tests | `node:test` exécuté avec `tsx`, dépôts testés sur `node:sqlite` en mémoire (aucune dépendance de test en plus) |
 
 ## Installation
 
@@ -40,7 +40,7 @@ Si Expo Go ne prend pas encore en charge le SDK 58 sur ton téléphone, il faut 
 | `npx expo start --go` | Lance le serveur de développement pour Expo Go |
 | `npx expo start` | Même chose pour un development build |
 | `npm run typecheck` | Vérification TypeScript (`tsc --noEmit`) |
-| `npm test` | Tests unitaires de la logique (dates, minuteur, règles des priorités, statistiques) |
+| `npm test` | Tests de la logique (dates, minuteur, règles des priorités, statistiques) et des dépôts SQLite (migrations, limite de 3, sessions, bilans) |
 | `npx expo-doctor` | Santé du projet Expo (versions, configuration) |
 | `npx expo export --platform ios --platform android` | Compile les bundles, utile pour vérifier une compilation complète |
 | `node scripts/add-ui.js <composant>` | Ajoute un composant react-native-reusables (outil du template MCP) |
@@ -70,6 +70,7 @@ src/
   database/database.ts        write() : écriture paramétrée + notification des écrans
   database/migrations.ts      Schéma versionné
   database/repositories/      profile, tasks, sessions, reviews : tout le SQL est ici
+  database/repositories.test.ts  Les dépôts sur une base SQLite en mémoire (node:sqlite)
   services/                   Logique pure et testée : taskService, focusService, progressService
   hooks/use-query.ts          Lecture SQLite relue après chaque écriture
   hooks/use-today.ts          Jour local courant (minuit, retour au premier plan)
@@ -133,7 +134,8 @@ Licences et mentions : `CREDITS.md`, `THIRD_PARTY_LICENSES.txt`, `assets/fonts/O
 **Terminées** : onboarding complet et conservé, avec possibilité de le revoir ; tableau de bord du jour ; priorités
 (création, modification, validation, suppression confirmée, limite de 3 par jour) ; minuteur de focus (préréglages
 15, 25 et 50 min ou durée personnalisée, pause, reprise, arrêt confirmé, session liée à une priorité ou non, écran de
-réussite) ; Mode secours ; Progrès sur 7 jours ; journal (création, modification, consultation) ; réglages ;
+réussite, où l'on peut cocher la priorité travaillée) ; statut 3 + 1 + 1 du jour sur l'accueil ; Mode secours,
+accessible depuis l'accueil, chaque priorité et l'écran Focus ; Progrès sur 7 jours ; journal (création, modification, consultation) ; réglages ;
 architecture d'accès prête pour un abonnement PRO.
 
 **Reportées** : rappels et notifications (l'heure de planification est enregistrée mais ne déclenche rien), retours
@@ -143,8 +145,10 @@ haptiques, vue des priorités des autres jours, export et réinitialisation des 
 ## Limites connues
 
 - **Pas encore testé sur appareil** : le développement s'est fait sous Windows, sans simulateur iOS ni émulateur Android.
-  TypeScript, les tests unitaires, `expo-doctor` et la compilation complète des bundles iOS et Android passent. Le
-  parcours reste à vérifier à la main dans Expo Go (liste ci-dessous).
+  TypeScript, les tests (logique et dépôts SQLite) et la compilation complète des bundles iOS et Android passent, et les
+  parcours ont été rejoués dans un navigateur avec une configuration web temporaire, retirée depuis. Restent à vérifier
+  sur iPhone : les confirmations (`Alert`), le sélecteur de date natif, le flou, les animations et les zones de sécurité
+  (liste ci-dessous).
 - Une priorité prévue pour un autre jour n'apparaît sur l'accueil que ce jour-là.
 - La fin d'une session pendant que l'app est en arrière-plan n'est pas signalée (aucune notification) : elle est
   enregistrée au retour dans l'app.

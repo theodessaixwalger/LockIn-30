@@ -44,12 +44,16 @@ export default function ReviewForm() {
   };
 
   return (
-    <Sheet title={isToday ? 'Bilan du jour' : 'Bilan'}>
-      <Text className="-mt-6 text-muted-foreground">{formatLongDate(date, today)}</Text>
-
+    <Sheet title={isToday ? 'Bilan du jour' : 'Bilan'} subtitle={formatLongDate(date, today)}>
       <Field>
         <Field.Label>Comment s’est passée ta journée ? (facultatif)</Field.Label>
-        <ChoiceChips options={MOODS} value={mood} onChange={setMood} accessibilityLabel="Humeur de la journée" />
+        <ChoiceChips
+          options={MOODS}
+          value={mood}
+          onChange={setMood}
+          accessibilityLabel="Humeur de la journée"
+          itemClassName="min-w-[40%] flex-1"
+        />
       </Field>
 
       <Field invalid={!!error}>

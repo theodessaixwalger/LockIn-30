@@ -82,6 +82,7 @@ export default function TaskForm() {
           }}
           placeholder="Ex. : réviser le chapitre 3 de marketing"
           maxLength={TITLE_MAX}
+          autoFocus={isNew}
           returnKeyType="done"
           accessibilityLabel="Titre"
           className="h-12 rounded-xl"

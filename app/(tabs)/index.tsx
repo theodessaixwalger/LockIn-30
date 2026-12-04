@@ -19,9 +19,11 @@ import { Text } from '@/components/ui/text';
 import { MAX_DAILY_TASKS } from '@/constants';
 import { getProfile } from '@/database/repositories/profile';
 import { getReview } from '@/database/repositories/reviews';
+import { completedSessionsBetween } from '@/database/repositories/sessions';
 import { listTasks } from '@/database/repositories/tasks';
 import { useQuery } from '@/hooks/use-query';
 import { useToday } from '@/hooks/use-today';
+import { dayRange } from '@/utils/dates';
 
 export default function Today() {
   const router = useRouter();
@@ -29,6 +31,7 @@ export default function Today() {
   const profile = useQuery(getProfile, []);
   const tasks = useQuery((db) => listTasks(db, today), [today]);
   const reviewed = useQuery((db) => getReview(db, today) != null, [today]);
+  const focused = useQuery((db) => completedSessionsBetween(db, ...dayRange(today)).length > 0, [today]);
   const done = tasks.filter((task) => task.completed).length;
 
   return (
@@ -37,14 +40,11 @@ export default function Today() {
 
       {tasks.length ? (
         <>
-          <DayProgress done={done} total={tasks.length} />
+          <DayProgress done={done} total={tasks.length} focused={focused} reviewed={reviewed} />
           <View className="gap-tight">
-            <View className="flex-row items-baseline justify-between pt-tight">
-              <Text variant="h4">Tes priorités</Text>
-              <Text className="text-sm text-muted-foreground">
-                {tasks.length} / {MAX_DAILY_TASKS}
-              </Text>
-            </View>
+            <Text variant="h4" className="pt-tight">
+              Tes priorités
+            </Text>
             {tasks.map((task, i) => (
               <Animated.View key={task.id} entering={FadeInDown.delay(60 * i).duration(350)} layout={LinearTransition}>
                 <TaskCard task={task} />
@@ -87,9 +87,9 @@ export default function Today() {
         testID="open-review"
         icon={NotebookPen}
         title="Bilan du jour"
-        text={reviewed ? 'Tu peux le relire ou le compléter.' : 'Deux questions pour clore ta journée.'}
+        text={reviewed ? 'Relis-le ou complète-le.' : 'Deux questions, deux minutes.'}
         aside={
-          <Badge variant={reviewed ? 'default' : 'outline'} size="sm" className="rounded-full px-2">
+          <Badge variant={reviewed ? 'default' : 'outline'} size="sm" className="self-center rounded-full px-2">
             {reviewed ? 'Fait' : 'À faire'}
           </Badge>
         }

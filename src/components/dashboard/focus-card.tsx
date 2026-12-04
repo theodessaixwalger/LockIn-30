@@ -35,8 +35,8 @@ export function FocusCard({ today, tasks }: { today: string; tasks: Task[] }) {
           <Icon as={Timer} className="text-primary" />
           <Text className="font-semibold">Focus</Text>
         </View>
-        <Text className="text-sm text-muted-foreground">
-          {minutes ? `${formatDuration(minutes)} aujourd’hui` : 'Pas encore de session aujourd’hui'}
+        <Text className="shrink text-sm text-muted-foreground" numberOfLines={1}>
+          {minutes ? `${formatDuration(minutes)} aujourd’hui` : 'Aucune session aujourd’hui'}
         </Text>
       </View>
 
@@ -73,8 +73,11 @@ export function FocusCard({ today, tasks }: { today: string; tasks: Task[] }) {
               Priorité suggérée : <Text className="text-sm font-semibold">{suggestion.title}</Text>
             </Text>
           ) : null}
+          {/* Un seul bouton principal à l'écran : celui-ci passe au second plan sans priorité à suggérer. */}
           <Button
             testID="start-focus"
+            variant={suggestion ? 'default' : 'secondary'}
+            className={suggestion ? undefined : 'border border-white/10'}
             onPress={() =>
               router.navigate(suggestion ? { pathname: '/focus', params: { taskId: String(suggestion.id) } } : '/focus')
             }

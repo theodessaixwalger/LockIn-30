@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/text';
 import { AmbientBackground } from './ambient-background';
 
 /** Écran modal (feuille sur iOS, plein écran sur Android) : titre, bouton Fermer, contenu qui défile au-dessus du clavier. */
-export function Sheet({ title, children }: { title: string; children: ReactNode }) {
+export function Sheet({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -21,9 +21,10 @@ export function Sheet({ title, children }: { title: string; children: ReactNode 
           className="flex-row items-center gap-stack px-gutter pb-tight"
           style={{ paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 8 }}
         >
-          <Text variant="h4" className="flex-1">
-            {title}
-          </Text>
+          <View className="flex-1 gap-0.5">
+            <Text variant="h4">{title}</Text>
+            {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}
+          </View>
           <Button testID="sheet-close" size="icon" variant="secondary" className="rounded-full" accessibilityLabel="Fermer" onPress={close}>
             <Icon as={X} size={20} />
           </Button>

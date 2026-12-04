@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
-/** Raccourci de l'accueil : icône, titre, texte, et un statut facultatif à droite. */
+/** Raccourci de l'accueil : icône, titre, texte, et un statut facultatif à côté du titre. */
 export function ShortcutCard({
   icon,
   title,
@@ -33,10 +33,12 @@ export function ShortcutCard({
         <Icon as={icon} className="text-primary" />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="font-semibold">{title}</Text>
+        <View className="flex-row flex-wrap items-center gap-2">
+          <Text className="font-semibold">{title}</Text>
+          {aside}
+        </View>
         <Text className="text-sm text-muted-foreground">{text}</Text>
       </View>
-      {aside}
       <Icon as={ChevronRight} size={18} className="text-muted-foreground" />
     </Pressable>
   );

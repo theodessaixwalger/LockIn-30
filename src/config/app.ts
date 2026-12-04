@@ -16,12 +16,12 @@ export const appConfig: AppConfig = {
       },
       {
         title: '3 priorités',
-        text: "Chaque jour, choisis jusqu'à trois priorités qui comptent vraiment.",
+        text: 'Chaque jour, choisis jusqu’à trois priorités qui comptent vraiment.',
         illustration: 'target',
       },
       {
         title: '1 session de focus',
-        text: "Lance au moins une session de concentration pour passer de l'intention à l'action.",
+        text: 'Lance au moins une session de concentration pour passer de l’intention à l’action.',
         illustration: 'zap',
       },
       {
@@ -33,7 +33,7 @@ export const appConfig: AppConfig = {
     questions: [
       {
         id: 'goal',
-        title: "Qu'est-ce que tu veux améliorer ?",
+        title: 'Qu’est-ce que tu veux améliorer ?',
         options: [
           'Gagner en discipline',
           'Gagner en productivité',
@@ -45,13 +45,13 @@ export const appConfig: AppConfig = {
       },
       {
         id: 'obstacle',
-        title: "Qu'est-ce qui te freine le plus ?",
+        title: 'Qu’est-ce qui te freine le plus ?',
         options: [
           'Le manque de motivation',
           'Les distractions',
           'Trop de temps sur mon téléphone',
           'Du mal à finir ce que je commence',
-          "Le manque d'organisation",
+          'Le manque d’organisation',
         ],
         multiple: false,
       },

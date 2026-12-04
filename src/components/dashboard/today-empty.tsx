@@ -16,12 +16,14 @@ export function TodayEmpty({ planningTime }: { planningTime?: string | null }) {
           <Icon as={Target} size={18} className="text-primary" />
         </EmptyState.Media>
         <EmptyState.Title className="font-display">Fais en sorte qu’aujourd’hui compte.</EmptyState.Title>
-        <EmptyState.Description>Choisis les trois choses qui donneront du sens à ta journée.</EmptyState.Description>
+        <EmptyState.Description>
+          Ta journée en 3 + 1 + 1 : jusqu’à trois priorités, une session de focus, un bilan le soir.
+        </EmptyState.Description>
       </EmptyState.Header>
       <EmptyState.Content>
-        <Button testID="create-first-task" size="lg" className="self-stretch" onPress={() => router.push('/task/new')}>
+        <Button testID="create-first-task" size="lg" className="self-stretch px-4" onPress={() => router.push('/task/new')}>
           <Icon as={Plus} />
-          <Text>Créer ma première priorité</Text>
+          <Text className="text-base">Créer ma première priorité</Text>
         </Button>
         {planningTime ? <Text className="text-xs text-muted-foreground">Ton moment de planification : {formatTime(planningTime)}</Text> : null}
       </EmptyState.Content>

@@ -26,6 +26,11 @@ function consistencyMessage(consistency: number | null) {
   return 'Chaque priorité accomplie compte. Recommence simplement demain.';
 }
 
+function plannedSummary(completed: number, planned: number) {
+  if (!planned) return 'Aucune priorité prévue sur la période.';
+  return `${completed} ${completed > 1 ? 'priorités accomplies' : 'priorité accomplie'} sur ${planned} ${planned > 1 ? 'prévues' : 'prévue'}.`;
+}
+
 export default function ProgressScreen() {
   const today = useToday();
   const { historyDays } = useAccess();
@@ -47,17 +52,17 @@ export default function ProgressScreen() {
         <Text className="text-muted-foreground">Tes {historyDays} derniers jours, calculés à partir de ce que tu as vraiment fait.</Text>
       </View>
 
-      <Card testID="consistency" className="flex-row items-center gap-gutter border-white/10 bg-card/60 p-gutter">
-        <Ring value={stats.consistency ?? 0} size={112} stroke={10}>
-          <Text className="font-display text-3xl">{percent == null ? '–' : `${percent} %`}</Text>
-        </Ring>
-        <View className="flex-1 gap-1">
-          <Text className="font-semibold">Régularité</Text>
-          <Text className="text-sm text-muted-foreground">
-            {stats.planned ? `${stats.completed} priorités accomplies sur ${stats.planned} prévues.` : 'Aucune priorité prévue sur la période.'}
-          </Text>
-          <Text className="pt-1 text-sm">{consistencyMessage(stats.consistency)}</Text>
+      <Card testID="consistency" className="gap-stack border-white/10 bg-card/60 p-gutter">
+        <View className="flex-row items-center gap-gutter">
+          <Ring value={stats.consistency ?? 0} size={112} stroke={10}>
+            <Text className="font-display text-3xl">{percent == null ? '–' : `${percent} %`}</Text>
+          </Ring>
+          <View className="flex-1 gap-1">
+            <Text className="font-semibold">Régularité</Text>
+            <Text className="text-sm text-muted-foreground">{plannedSummary(stats.completed, stats.planned)}</Text>
+          </View>
         </View>
+        <Text className="text-sm">{consistencyMessage(stats.consistency)}</Text>
       </Card>
 
       <View className="gap-tight">

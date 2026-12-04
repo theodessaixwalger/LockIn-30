@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import Smartphone from 'lucide-react-native/icons/smartphone';
@@ -23,14 +24,17 @@ const GOALS = appConfig.onboarding.questions.find((question) => question.id === 
 
 export default function Settings() {
   const db = useSQLiteContext();
+  const router = useRouter();
   const profile = useQuery(getProfile, []);
   const [name, setName] = useState(profile?.name ?? '');
   const [goal, setGoal] = useState(profile?.main_goal ?? undefined);
   const [time, setTime] = useState(profile?.planning_time ?? DEFAULT_PLANNING_TIME);
-  const changed =
-    name.trim() !== (profile?.name ?? '') ||
-    (goal ?? null) !== (profile?.main_goal ?? null) ||
-    time !== (profile?.planning_time ?? DEFAULT_PLANNING_TIME);
+
+  // Comme les autres formulaires : enregistrer ferme la feuille.
+  const save = () => {
+    updateProfile(db, { name, main_goal: goal ?? null, planning_time: time });
+    router.back();
+  };
 
   const confirmRestart = () =>
     Alert.alert('Revoir l’introduction ?', 'Tes priorités, sessions et bilans sont conservés.', [
@@ -75,13 +79,8 @@ export default function Settings() {
         />
       </Field>
 
-      <Button
-        testID="settings-save"
-        size="lg"
-        disabled={!changed}
-        onPress={() => updateProfile(db, { name, main_goal: goal ?? null, planning_time: time })}
-      >
-        <Text>{changed ? 'Enregistrer' : 'Enregistré'}</Text>
+      <Button testID="settings-save" size="lg" onPress={save}>
+        <Text>Enregistrer</Text>
       </Button>
 
       <View className="gap-tight">

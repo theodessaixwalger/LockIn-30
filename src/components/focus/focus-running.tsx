@@ -42,7 +42,7 @@ export function FocusRunning({ session }: { session: FocusSession }) {
       ) : null}
 
       <View className="items-center gap-stack py-stack">
-        <Ring value={left / (session.duration_seconds * 1000)} size={280} stroke={12} linear duration={1000}>
+        <Ring value={left / (session.duration_seconds * 1000)} size={264} stroke={12} linear duration={1000}>
           {paused ? (
             <Text className="font-display text-[64px] leading-[72px] text-muted-foreground">{formatClock(left)}</Text>
           ) : (
