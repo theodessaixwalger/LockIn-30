@@ -2,13 +2,13 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, View } from 'react-native';
 import { Glass } from '@/components/ui/glass';
 import { Text } from '@/components/ui/text';
-import { colors } from '@/lib/theme';
+import { colors, surface } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 /** Hauteur de la barre hors zone sûre : les écrans d'onglet la réservent en bas de leur défilement. */
 export const TAB_BAR_HEIGHT = 68;
 
-/** Barre d'onglets flottante en verre, lisible au-dessus du contenu qui défile dessous. */
+/** Barre d'onglets flottante en verre clair ; l'onglet actif est une pilule noire (thème Saas premium UI). */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   return (
     <View
@@ -34,10 +34,11 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
                 accessibilityLabel={label}
                 testID={`tab-${route.name}`}
                 onPress={onPress}
-                className={cn('flex-1 items-center justify-center gap-0.5 rounded-full', focused && 'bg-primary/15')}
+                style={focused ? surface.ink : undefined}
+                className={cn('flex-1 items-center justify-center gap-0.5 rounded-full', focused && 'bg-ink')}
               >
-                {options.tabBarIcon?.({ focused, color: focused ? colors.primary : colors['muted-foreground'], size: 22 })}
-                <Text className={cn('text-[11px] font-medium', focused ? 'text-primary' : 'text-muted-foreground')}>{label}</Text>
+                {options.tabBarIcon?.({ focused, color: focused ? colors['ink-foreground'] : colors['muted-foreground'], size: 21 })}
+                <Text className={cn('text-[11px] font-medium', focused ? 'text-ink-foreground' : 'text-muted-foreground')}>{label}</Text>
               </Pressable>
             );
           })}

@@ -6,6 +6,9 @@ import { colors } from '@/lib/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
+/** Rail de l'anneau sur fond clair (démo « habitudes » du thème Saas premium UI). */
+export const TRACK = '#e7e9f0';
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 interface RingProps {
@@ -26,8 +29,8 @@ export function Ring({
   value,
   size,
   stroke = 8,
-  color = colors.primary,
-  trackColor = colors.border,
+  color = colors.brand,
+  trackColor = TRACK,
   linear = false,
   duration = 700,
   children,

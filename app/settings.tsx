@@ -18,6 +18,7 @@ import { appConfig } from '@/config/app';
 import { DEFAULT_PLANNING_TIME } from '@/constants';
 import { getProfile, restartOnboarding, updateProfile } from '@/database/repositories/profile';
 import { useQuery } from '@/hooks/use-query';
+import { surface } from '@/lib/theme';
 import { dateToTime, timeToDate } from '@/utils/dates';
 
 const GOALS = appConfig.onboarding.questions.find((question) => question.id === 'goal')?.options ?? [];
@@ -55,7 +56,6 @@ export default function Settings() {
           autoCapitalize="words"
           maxLength={40}
           accessibilityLabel="Prénom"
-          className="h-12 rounded-xl"
         />
       </Field>
 
@@ -84,12 +84,12 @@ export default function Settings() {
       </Button>
 
       <View className="gap-tight">
-        <Button testID="settings-restart" variant="secondary" className="justify-start border border-white/10" onPress={confirmRestart}>
+        <Button testID="settings-restart" variant="secondary" className="justify-start" onPress={confirmRestart}>
           <Icon as={RotateCcw} size={18} />
           <Text>Revoir l’introduction</Text>
         </Button>
-        <Card className="flex-row gap-stack border-white/10 bg-card/60 p-pad">
-          <Icon as={Smartphone} size={20} className="mt-0.5 text-primary" />
+        <Card className="flex-row gap-stack p-pad shadow-none" style={surface.card}>
+          <Icon as={Smartphone} size={20} className="mt-0.5 text-brand" />
           <View className="flex-1 gap-1">
             <Text className="font-semibold">Tes données</Text>
             <Text className="text-sm text-muted-foreground">

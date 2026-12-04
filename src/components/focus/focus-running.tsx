@@ -5,14 +5,15 @@ import Square from 'lucide-react-native/icons/square';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Countdown } from '@/components/atlas/panelui/countdown/countdown';
+import { FocusDial } from '@/components/focus/focus-dial';
 import { Button } from '@/components/ui/button';
-import { Glass } from '@/components/ui/glass';
 import { Icon } from '@/components/ui/icon';
-import { Ring } from '@/components/ui/ring';
+import { StatusDot } from '@/components/ui/status-dot';
 import { Text } from '@/components/ui/text';
 import { cancelSession, completeDueSession, pauseSession, resumeSession } from '@/database/repositories/sessions';
 import { getTask } from '@/database/repositories/tasks';
 import { useQuery } from '@/hooks/use-query';
+import { surface } from '@/lib/theme';
 import { endsAt, formatClock, remainingMs } from '@/services/focusService';
 import type { FocusSession } from '@/types';
 
@@ -34,39 +35,42 @@ export function FocusRunning({ session }: { session: FocusSession }) {
 
   return (
     <>
-      {session.rescue_action ? (
-        <Glass className="gap-1 p-pad">
-          <Text className="text-xs font-semibold uppercase tracking-wider text-primary">Ta première action</Text>
-          <Text>{session.rescue_action}</Text>
-        </Glass>
-      ) : null}
-
-      <View className="items-center gap-stack py-stack">
-        <Ring value={left / (session.duration_seconds * 1000)} size={264} stroke={12} linear duration={1000}>
+      <View className="items-center gap-stack rounded-[32px] px-gutter py-section" style={surface.block}>
+        {session.rescue_action ? (
+          <View className="gap-1 self-stretch rounded-2xl bg-white/[0.06] p-pad">
+            <Text className="text-xs font-semibold uppercase tracking-[0.6px] text-[#8ec5ff]">Ta première action</Text>
+            <Text className="text-white">{session.rescue_action}</Text>
+          </View>
+        ) : null}
+        <FocusDial value={left / (session.duration_seconds * 1000)} linear>
           {paused ? (
-            <Text className="font-display text-[64px] leading-[72px] text-muted-foreground">{formatClock(left)}</Text>
+            <Text className="text-[64px] font-bold leading-[72px] tracking-[-2.5px] tabular-nums text-white/50">{formatClock(left)}</Text>
           ) : (
             <Countdown
               to={endsAt(session)}
               variant="inline"
               size="xl"
+              inverse
               units={['minutes', 'seconds']}
               onTick={(seconds) => setLeft(seconds * 1000)}
               onComplete={() => completeDueSession(db)}
               accessibilityLabel={`Temps restant : ${minutesLeft} minute${minutesLeft > 1 ? 's' : ''}`}
             />
           )}
-          <Text className="text-sm text-muted-foreground">{paused ? 'En pause' : 'Reste concentré'}</Text>
-        </Ring>
+          <View className="flex-row items-center gap-2">
+            <StatusDot color={paused ? '#f59e0b' : '#22c55e'} live={!paused} />
+            <Text className="text-sm text-white/60">{paused ? 'En pause' : 'Reste concentré'}</Text>
+          </View>
+        </FocusDial>
         {task ? (
-          <Text className="text-center text-base text-muted-foreground" numberOfLines={2}>
-            Sur : <Text className="font-semibold text-foreground">{task.title}</Text>
+          <Text className="text-center text-white/60" numberOfLines={2}>
+            Sur : <Text className="font-semibold text-white">{task.title}</Text>
           </Text>
         ) : null}
       </View>
 
       <View className="flex-row gap-tight">
-        <Button testID="focus-stop" size="lg" variant="secondary" className="flex-1 border border-white/10" onPress={stop}>
+        <Button testID="focus-stop" size="lg" variant="secondary" className="flex-1" onPress={stop}>
           <Icon as={Square} size={18} />
           <Text>Arrêter</Text>
         </Button>

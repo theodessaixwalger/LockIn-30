@@ -85,7 +85,6 @@ export default function TaskForm() {
           autoFocus={isNew}
           returnKeyType="done"
           accessibilityLabel="Titre"
-          className="h-12 rounded-xl"
         />
         <Field.Error errors={errors.title ? [errors.title] : undefined} />
       </Field>
@@ -99,7 +98,7 @@ export default function TaskForm() {
           placeholder="Ce qui t’aidera à t’y mettre."
           maxLength={500}
           accessibilityLabel="Description"
-          className="min-h-24 rounded-xl"
+          className="min-h-24"
         />
       </Field>
 
@@ -128,7 +127,7 @@ export default function TaskForm() {
             placeholder="Minutes, ex. : 90"
             maxLength={3}
             accessibilityLabel="Durée en minutes"
-            className="h-12 w-48 rounded-xl"
+            className="w-48"
           />
         ) : null}
         <Field.Error errors={errors.estimatedDuration ? [errors.estimatedDuration] : undefined} />

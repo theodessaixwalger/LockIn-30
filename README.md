@@ -14,7 +14,8 @@ pas de connexion nécessaire : toutes les données restent sur l'appareil, dans 
 | Framework | Expo SDK 58, React Native 0.88, React 19, TypeScript strict |
 | Navigation | Expo Router : pile racine avec gardes `Stack.Protected`, onglets `expo-router/js-tabs`, modales |
 | Données | `expo-sqlite` : lectures synchrones, migrations versionnées (`PRAGMA user_version`), requêtes paramétrées |
-| Style | NativeWind 4 (Tailwind 3.4), tokens dans `src/config/theme.json` |
+| Style | NativeWind 4 (Tailwind 3.4), tokens dans `src/config/theme.json` ; ombres et dégradés en styles natifs `boxShadow` / `backgroundImage` (`src/lib/theme.ts`) |
+| Design | Thème **Saas premium UI** du MCP Component Atlas, police Geist, clair uniquement |
 | Composants | PanelUI et react-native-reusables, fournis par le MCP Component Atlas ; Lucide pour les icônes |
 | Animations | Reanimated 4 (entrées, anneaux, chiffres du minuteur) |
 | Effets | `expo-blur` (verre), `react-native-svg` (anneaux, lumière d'ambiance) |
@@ -63,7 +64,7 @@ app/                          Routes Expo Router
   review/[date].tsx           Modale : bilan d'un jour (création ou modification)
   settings.tsx                Modale : réglages
 src/
-  components/atlas/panelui/   Blocs PanelUI copiés par le MCP (card, progress, countdown…)
+  components/atlas/panelui/   Blocs PanelUI copiés par le MCP (card, countdown, radio-group…)
   components/ui/              RNR (button, text, icon, input, textarea, checkbox) + ring, glass, choice-chips, date-time-field
   components/layout/          Screen, Sheet (modales), GlassTabBar, AmbientBackground
   components/{dashboard,tasks,focus,progress,journal}/   Composants propres à chaque écran
@@ -114,14 +115,20 @@ mobile : `create_spec` (spec `lockin-30`), puis `get_template({ id: 'mobile-base
 - **Template `mobile-base`** : squelette Expo SDK 58, Expo Router, NativeWind, composants RNR `button`, `text`, `icon`,
   étapes d'onboarding (`StepHeader`, `StepFooter`, `Question`), base des réglages, contrôles de build production dans
   `app.config.ts`, script `scripts/add-ui.js`.
-- **Thème `mobile-base/citron`** : structure des tokens, rayon, espacements. Les couleurs du brief y sont appliquées
-  (fond `#101510`, surfaces `#1C241E` et `#29382C`, lime `#D7F28A`, textes `#F1F1E8` et `#AAB6A6`). L'app est uniquement
-  en sombre.
-- **Polices `fontshare/space-grotesk`** (titres, chiffres du minuteur) et **`fontshare/manrope`** (texte), sous licence
-  OFL et embarquées.
-- **Blocs PanelUI** (MIT) : `card`, `progress`, `empty-state`, `countdown`, `badge`, `radio-group`, `field`, ainsi que
-  leurs dépendances `label`, `separator`, `text`, `cn`, `refs` et `use-direction`. Une taille `xl` a été ajoutée au
-  `countdown` pour le grand minuteur.
+- **Thème `saas-premium-ui/theme`** (bibliothèque « Saas premium UI ») : tout le design de l'app en vient. Page
+  `#F5F5F7`, cartes blanches à ombre douce, encre `#0B0B0F` pour les pilules et les blocs noirs, un seul accent bleu
+  électrique `#2F5BFF`, halos bleu ciel, titres d'affiche en Geist Black capitales, courbe « ios » des transitions.
+  L'app est uniquement en clair ; la variante sombre du thème (`.pl-dark`) n'est pas reprise. La structure des tokens
+  (`theme.json` : couleurs, rayon, espacements) vient du template `mobile-base`.
+- **Police Geist** (Vercel, OFL 1.1), celle que désigne le thème : cinq graisses embarquées, de 400 à 900.
+- **Composants du thème recréés en React Native + NativeWind**, sans copier le code web de la bibliothèque (il vise le
+  navigateur) : pilule noire et bouton accent bleu (`Button`, variantes `default` et `accent`), contrôle segmenté
+  (`SegmentedControl`), point de statut (`StatusDot`), cartes et cases rondes de la démo « habitudes » (`TaskCard`,
+  `DayProgress`), cadran du minuteur sur bloc noir de la démo « entraînement » (`FocusDial`), verre clair (`Glass`),
+  champs gravés (`Input`, `Textarea`).
+- **Blocs PanelUI** (MIT) : `card`, `empty-state`, `countdown`, `badge`, `radio-group`, `field`, ainsi que
+  leurs dépendances `label`, `separator`, `text`, `cn`, `refs` et `use-direction`. Une taille `xl` (grand minuteur) et
+  une variante `inverse` (chiffres clairs sur bloc noir) ont été ajoutées au `countdown`.
 - **react-native-reusables** ajoutés avec `scripts/add-ui.js` : `input`, `textarea`, `checkbox`.
 - **Recréés en React Native + NativeWind**, comme le MCP le demande pour les composants PanelUI dépendant d'Uniwind
   (hors de cette stack) : anneau de progression (SVG), panneau de verre (`expo-blur`), sélecteur de date et d'heure

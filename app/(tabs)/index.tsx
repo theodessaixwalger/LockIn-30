@@ -51,19 +51,14 @@ export default function Today() {
               </Animated.View>
             ))}
             {tasks.length < MAX_DAILY_TASKS ? (
-              <Button
-                testID="add-task"
-                variant="outline"
-                className="min-h-14 rounded-2xl border-dashed border-white/20 bg-transparent"
-                onPress={() => router.push('/task/new')}
-              >
-                <Icon as={Plus} size={18} className="text-primary" />
+              <Button testID="add-task" variant="secondary" onPress={() => router.push('/task/new')}>
+                <Icon as={Plus} size={18} />
                 <Text>Ajouter une priorité</Text>
               </Button>
             ) : (
-              <View testID="task-limit" className="flex-row gap-tight rounded-2xl bg-primary/10 p-pad">
-                <Icon as={Info} size={18} className="mt-0.5 text-primary" />
-                <Text className="flex-1 text-sm text-muted-foreground">
+              <View testID="task-limit" className="flex-row gap-tight rounded-2xl bg-accent p-pad">
+                <Icon as={Info} size={18} className="mt-0.5 text-brand" />
+                <Text className="flex-1 text-sm text-foreground/70">
                   Tu as tes {MAX_DAILY_TASKS} priorités du jour : c’est le maximum, volontairement. Mieux vaut trois choses faites que
                   dix commencées.
                 </Text>
@@ -89,7 +84,7 @@ export default function Today() {
         title="Bilan du jour"
         text={reviewed ? 'Relis-le ou complète-le.' : 'Deux questions, deux minutes.'}
         aside={
-          <Badge variant={reviewed ? 'default' : 'outline'} size="sm" className="self-center rounded-full px-2">
+          <Badge variant={reviewed ? 'success' : 'outline'} size="sm" className="self-center rounded-full px-2">
             {reviewed ? 'Fait' : 'À faire'}
           </Badge>
         }

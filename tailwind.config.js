@@ -16,9 +16,10 @@ const weights = fonts
   ? {
       '.font-normal': { fontFamily: fonts.sans },
       '.font-medium': { fontFamily: fonts.medium },
-      '.font-semibold': { fontFamily: fonts.bold },
+      '.font-semibold': { fontFamily: fonts.semibold ?? fonts.bold },
       '.font-bold': { fontFamily: fonts.bold },
-      '.font-extrabold': { fontFamily: fonts.bold },
+      '.font-extrabold': { fontFamily: fonts.display },
+      '.font-black': { fontFamily: fonts.display },
       '.font-display': { fontFamily: fonts.display },
     }
   : { '.font-display': { fontWeight: '700' } };
@@ -57,6 +58,9 @@ module.exports = {
         secondary: pair('secondary'),
         muted: pair('muted'),
         accent: pair('accent'),
+        // Saas premium UI : un seul accent bleu électrique, et l'encre des blocs noirs.
+        brand: pair('brand'),
+        ink: pair('ink'),
         destructive: { ...pair('destructive'), solid: { foreground: color('destructive-foreground') } },
         success: status('success'),
         warning: status('warning'),

@@ -19,6 +19,7 @@ import { completeOnboarding, getProfile } from '@/database/repositories/profile'
 import { StepScreen } from '@/features/onboarding/parts';
 import { Question } from '@/features/onboarding/question';
 import { useQuery } from '@/hooks/use-query';
+import { surface } from '@/lib/theme';
 import { dateToTime, timeToDate } from '@/utils/dates';
 
 const [welcome, ...method] = appConfig.onboarding.slides;
@@ -80,7 +81,7 @@ export default function Onboarding() {
           onSubmitEditing={nav.onNext}
           maxLength={40}
           accessibilityLabel="Prénom"
-          className="h-14 rounded-xl text-lg"
+          className="h-14 text-lg"
         />
       </StepScreen>
     );
@@ -129,12 +130,12 @@ export default function Onboarding() {
       <View className="gap-tight">
         {method.map((slide, i) => (
           <Animated.View key={slide.title} entering={FadeInDown.delay(120 * i).duration(450)}>
-            <Card className="flex-row items-start gap-stack border-white/10 bg-card/60 p-pad">
-              <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/15">
-                <Icon as={illustrations[slide.illustration].icon} className="text-primary" />
+            <Card className="flex-row items-start gap-stack p-pad shadow-none" style={surface.card}>
+              <View className="h-11 w-11 items-center justify-center rounded-lg bg-accent">
+                <Icon as={illustrations[slide.illustration].icon} size={20} className="text-brand" />
               </View>
               <View className="flex-1 gap-1">
-                <Text className="font-display text-lg">{slide.title}</Text>
+                <Text className="text-lg font-semibold tracking-[-0.4px]">{slide.title}</Text>
                 <Text className="text-sm text-muted-foreground">{slide.text}</Text>
               </View>
             </Card>
@@ -151,16 +152,16 @@ function Welcome({ onNext }: { onNext(): void }) {
       <AmbientBackground />
       <SafeAreaView className="flex-1 justify-between px-gutter pb-pad">
         <View className="flex-row items-center gap-tight pt-stack">
-          <View className="h-9 w-9 items-center justify-center rounded-xl bg-primary">
-            <Icon as={Lock} size={18} className="text-primary-foreground" />
+          <View className="h-9 w-9 items-center justify-center rounded-lg bg-ink" style={surface.ink}>
+            <Icon as={Lock} size={18} className="text-ink-foreground" />
           </View>
-          <Text className="font-display text-xl">{appConfig.name}</Text>
+          <Text className="text-xl font-semibold tracking-[-0.6px]">{appConfig.name}</Text>
         </View>
-        <Animated.View entering={FadeInDown.duration(600)} className="gap-stack">
-          <Text variant="h1" className="text-[42px] leading-[48px]">
+        <Animated.View entering={FadeInDown.duration(600)} style={{ gap: 16 }}>
+          <Text variant="h1" className="text-[46px] leading-[50px] tracking-[-2px]">
             {welcome.title}
           </Text>
-          <Text className="text-lg text-muted-foreground">{welcome.text}</Text>
+          <Text variant="lead">{welcome.text}</Text>
         </Animated.View>
         <Button testID="onboarding-start" size="lg" onPress={onNext}>
           <Text>Commencer</Text>

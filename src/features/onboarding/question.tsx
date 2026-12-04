@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { texts } from '@/config/texts';
 import type { OnboardingQuestion } from '@/config/types';
+import { surface } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { StepScreen, type StepProps } from './parts';
 
@@ -36,13 +37,14 @@ export function Question({ question, value, onChange, ...nav }: Props) {
               role={question.multiple ? 'checkbox' : 'radio'}
               aria-checked={checked}
               onPress={() => toggle(option)}
+              style={checked ? surface.ink : surface.card}
               className={cn(
-                'min-h-14 flex-row items-center gap-stack rounded-xl border-2 p-pad',
-                checked ? 'border-primary bg-accent' : 'border-white/10 bg-card/60',
+                'min-h-14 flex-row items-center gap-stack rounded-2xl border p-pad',
+                checked ? 'border-ink bg-ink' : 'border-border bg-card active:bg-secondary',
               )}
             >
-              <Text className={cn('flex-1', checked ? 'font-semibold text-accent-foreground' : 'text-card-foreground')}>{option}</Text>
-              {checked ? <Icon as={Check} className="text-primary" /> : null}
+              <Text className={cn('flex-1', checked ? 'font-semibold text-ink-foreground' : 'text-card-foreground')}>{option}</Text>
+              {checked ? <Icon as={Check} size={20} className="text-ink-foreground" /> : null}
             </Pressable>
           );
         })}

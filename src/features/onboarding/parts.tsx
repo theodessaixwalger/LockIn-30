@@ -21,13 +21,13 @@ export function StepHeader({ step, total, onBack }: StepProps) {
   return (
     <View className="min-h-14 flex-row items-center gap-stack px-gutter">
       {step > 0 ? (
-        <Button testID="onboarding-back" size="icon" variant="link" accessibilityLabel={texts.onboarding.back} onPress={onBack}>
-          <Icon as={ArrowLeft} className="text-foreground" />
+        <Button testID="onboarding-back" size="icon" variant="secondary" accessibilityLabel={texts.onboarding.back} onPress={onBack}>
+          <Icon as={ArrowLeft} size={20} />
         </Button>
       ) : null}
       <View accessible role="progressbar" accessibilityLabel={texts.onboarding.progress(step + 1, total)} className="flex-1 flex-row gap-1">
         {Array.from({ length: total }, (_, i) => (
-          <View key={i} className={cn('h-1 flex-1 rounded-full', i <= step ? 'bg-primary' : 'bg-border')} />
+          <View key={i} className={cn('h-1 flex-1 rounded-full', i <= step ? 'bg-ink' : 'bg-input')} />
         ))}
       </View>
     </View>

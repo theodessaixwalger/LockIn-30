@@ -14,6 +14,7 @@ import { MOOD_LABELS } from '@/constants';
 import { listReviews } from '@/database/repositories/reviews';
 import { useQuery } from '@/hooks/use-query';
 import { useToday } from '@/hooks/use-today';
+import { surface } from '@/lib/theme';
 import { formatLongDate } from '@/utils/dates';
 
 export default function Journal() {
@@ -27,17 +28,17 @@ export default function Journal() {
   return (
     <Screen>
       <View className="gap-1">
-        <Text variant="h2">Journal</Text>
+        <Text variant="h1">Journal</Text>
         <Text className="text-muted-foreground">Deux questions chaque soir, pour voir le chemin parcouru.</Text>
       </View>
 
-      <Card testID="journal-today" className="gap-stack border-white/10 bg-card/60 p-pad">
+      <Card testID="journal-today" className="gap-stack p-pad shadow-none" style={surface.card}>
         <View className="flex-row items-center justify-between gap-stack">
           <View className="flex-1 gap-0.5">
-            <Text className="text-xs font-semibold uppercase tracking-wider text-primary">Aujourd’hui</Text>
+            <Text className="text-xs font-semibold uppercase tracking-[0.6px] text-brand">Aujourd’hui</Text>
             <Text className="font-semibold">{formatLongDate(today, today)}</Text>
           </View>
-          <Badge variant={todayReview ? 'default' : 'outline'} size="sm" className="rounded-full px-2">
+          <Badge variant={todayReview ? 'success' : 'outline'} size="sm" className="rounded-full px-2">
             {todayReview ? (todayReview.mood ? MOOD_LABELS[todayReview.mood] : 'Fait') : 'À faire'}
           </Badge>
         </View>
@@ -58,10 +59,10 @@ export default function Journal() {
       {past.length ? (
         past.map((review) => <ReviewItem key={review.id} review={review} today={today} />)
       ) : (
-        <EmptyState variant="card" size="sm" className="border-white/10 bg-card/40">
+        <EmptyState variant="card" size="sm" style={surface.card}>
           <EmptyState.Header>
             <EmptyState.Media variant="icon">
-              <Icon as={BookOpen} size={16} className="text-primary" />
+              <Icon as={BookOpen} size={16} className="text-brand" />
             </EmptyState.Media>
             <EmptyState.Title>Rien pour l’instant</EmptyState.Title>
             <EmptyState.Description>Tes bilans s’ajouteront ici, jour après jour.</EmptyState.Description>

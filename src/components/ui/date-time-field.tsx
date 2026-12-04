@@ -4,7 +4,7 @@ import Clock from 'lucide-react-native/icons/clock';
 import { Platform, Pressable } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { colors } from '@/lib/theme';
+import { colors, surface } from '@/lib/theme';
 import { dateToTime, dayKey, formatLongDate, formatTime } from '@/utils/dates';
 
 interface Props {
@@ -26,8 +26,8 @@ export function DateTimeField({ mode, value, onChange, minimumDate, display = 'c
         mode={mode}
         display={display}
         locale="fr-FR"
-        themeVariant="dark"
-        accentColor={colors.primary}
+        themeVariant="light"
+        accentColor={colors.brand}
         minimumDate={minimumDate}
         minuteInterval={mode === 'time' ? 5 : undefined}
         onValueChange={(_, date) => onChange(date)}
@@ -45,9 +45,10 @@ export function DateTimeField({ mode, value, onChange, minimumDate, display = 'c
       onPress={() =>
         DateTimePickerAndroid.open({ value, mode, is24Hour: true, minimumDate, onValueChange: (_, date) => onChange(date) })
       }
-      className="min-h-12 flex-row items-center gap-tight self-start rounded-lg border border-input bg-background/60 px-4 active:bg-accent"
+      style={surface.chip}
+      className="min-h-12 flex-row items-center gap-tight self-start rounded-full border border-border bg-card px-5 active:bg-secondary"
     >
-      <Icon as={mode === 'time' ? Clock : Calendar} size={18} className="text-primary" />
+      <Icon as={mode === 'time' ? Clock : Calendar} size={18} className="text-brand" />
       <Text className="font-medium">{label}</Text>
     </Pressable>
   );

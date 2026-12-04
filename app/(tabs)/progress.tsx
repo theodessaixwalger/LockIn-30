@@ -16,6 +16,7 @@ import { taskCountsByDay } from '@/database/repositories/tasks';
 import { useAccess } from '@/features/premium/access';
 import { useQuery } from '@/hooks/use-query';
 import { useToday } from '@/hooks/use-today';
+import { surface } from '@/lib/theme';
 import { periodStats } from '@/services/progressService';
 import { dayRange, formatDuration, lastDays } from '@/utils/dates';
 
@@ -48,17 +49,17 @@ export default function ProgressScreen() {
   return (
     <Screen>
       <View className="gap-1">
-        <Text variant="h2">Progrès</Text>
+        <Text variant="h1">Progrès</Text>
         <Text className="text-muted-foreground">Tes {historyDays} derniers jours, calculés à partir de ce que tu as vraiment fait.</Text>
       </View>
 
-      <Card testID="consistency" className="gap-stack border-white/10 bg-card/60 p-gutter">
+      <Card testID="consistency" className="gap-stack p-gutter shadow-none" style={surface.card}>
         <View className="flex-row items-center gap-gutter">
           <Ring value={stats.consistency ?? 0} size={112} stroke={10}>
-            <Text className="font-display text-3xl">{percent == null ? '–' : `${percent} %`}</Text>
+            <Text className="text-[26px] font-bold tabular-nums tracking-[-1px]">{percent == null ? '–' : `${percent} %`}</Text>
           </Ring>
           <View className="flex-1 gap-1">
-            <Text className="font-semibold">Régularité</Text>
+            <Text className="text-lg font-semibold tracking-[-0.4px]">Régularité</Text>
             <Text className="text-sm text-muted-foreground">{plannedSummary(stats.completed, stats.planned)}</Text>
           </View>
         </View>

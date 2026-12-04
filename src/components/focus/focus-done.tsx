@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/text';
 import { CONTINUE_MINUTES } from '@/constants';
 import { getTask, setTaskCompleted } from '@/database/repositories/tasks';
 import { useQuery } from '@/hooks/use-query';
+import { surface } from '@/lib/theme';
 import type { FocusSession } from '@/types';
 import { formatDuration } from '@/utils/dates';
 
@@ -32,12 +33,12 @@ export function FocusDone({
   const duration = formatDuration(session.duration_seconds / 60);
   return (
     <View testID="focus-done" className="flex-1 justify-center gap-section">
-      <Animated.View entering={ZoomIn.springify().damping(14)} className="items-center">
-        <View className="h-24 w-24 items-center justify-center rounded-full bg-primary/15">
-          <Icon as={rescue ? Sparkles : CircleCheck} size={44} className="text-primary" />
+      <Animated.View entering={ZoomIn.springify().damping(14)} style={{ alignItems: 'center' }}>
+        <View className="h-24 w-24 items-center justify-center rounded-full bg-accent" style={surface.glow}>
+          <Icon as={rescue ? Sparkles : CircleCheck} size={44} className="text-brand" />
         </View>
       </Animated.View>
-      <Animated.View entering={FadeInDown.delay(150).duration(400)} className="items-center gap-tight">
+      <Animated.View entering={FadeInDown.delay(150).duration(400)} style={{ alignItems: 'center', gap: 8 }}>
         <Text variant="h2" className="text-center">
           {rescue ? 'Tu as démarré. C’est le plus dur.' : 'Session terminée'}
         </Text>
@@ -51,7 +52,7 @@ export function FocusDone({
       </Animated.View>
       <View className="gap-tight">
         {rescue ? (
-          <Button testID="focus-continue" size="lg" onPress={onContinue}>
+          <Button testID="focus-continue" size="lg" variant="accent" onPress={onContinue}>
             <Icon as={Play} size={18} />
             <Text>Continuer {CONTINUE_MINUTES} min</Text>
           </Button>
@@ -63,23 +64,22 @@ export function FocusDone({
         {!rescue && task ? (
           task.completed ? (
             <View testID="focus-task-checked" className="min-h-14 flex-row items-center justify-center gap-2">
-              <Icon as={Check} size={18} className="text-primary" />
-              <Text className="text-primary">Priorité cochée. Bien joué.</Text>
+              <Icon as={Check} size={18} className="text-success" />
+              <Text className="text-success">Priorité cochée. Bien joué.</Text>
             </View>
           ) : (
             <Button
               testID="focus-task-done"
               size="lg"
               variant="secondary"
-              className="border border-white/10"
               onPress={() => setTaskCompleted(db, task.id, true)}
             >
-              <Icon as={Check} size={18} className="text-primary" />
+              <Icon as={Check} size={18} className="text-success" />
               <Text>Marquer comme faite</Text>
             </Button>
           )
         ) : null}
-        <Button testID="focus-home" size="lg" variant="secondary" className="border border-white/10" onPress={onHome}>
+        <Button testID="focus-home" size="lg" variant="ghost" onPress={onHome}>
           <Text>Retour à l’accueil</Text>
         </Button>
       </View>

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { surface } from '@/lib/theme';
 
 /** Raccourci de l'accueil : icône, titre, texte, et un statut facultatif à côté du titre. */
 export function ShortcutCard({
@@ -27,10 +28,11 @@ export function ShortcutCard({
       role="button"
       accessibilityLabel={`${title}. ${text}`}
       onPress={onPress}
-      className="min-h-16 flex-row items-center gap-stack rounded-2xl border border-white/10 bg-card/60 p-pad active:bg-accent"
+      style={surface.card}
+      className="min-h-16 flex-row items-center gap-stack rounded-2xl border border-border bg-card p-pad active:bg-secondary"
     >
-      <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/15">
-        <Icon as={icon} className="text-primary" />
+      <View className="h-11 w-11 items-center justify-center rounded-lg bg-accent">
+        <Icon as={icon} size={20} className="text-brand" />
       </View>
       <View className="flex-1 gap-0.5">
         <View className="flex-row flex-wrap items-center gap-2">

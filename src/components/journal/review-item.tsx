@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Badge } from '@/components/atlas/panelui/badge/badge';
 import { Text } from '@/components/ui/text';
 import { MOOD_LABELS } from '@/constants';
+import { surface } from '@/lib/theme';
 import type { Review } from '@/types';
 import { formatLongDate } from '@/utils/dates';
 
@@ -16,7 +17,8 @@ export function ReviewItem({ review, today }: { review: Review; today: string })
       role="button"
       accessibilityLabel={`Bilan du ${date}`}
       onPress={() => router.push(`/review/${review.review_date}`)}
-      className="gap-tight rounded-2xl border border-white/10 bg-card/60 p-pad active:bg-accent"
+      style={surface.card}
+      className="gap-tight rounded-2xl border border-border bg-card p-pad active:bg-secondary"
     >
       <View className="flex-row items-center justify-between gap-stack">
         <Text className="flex-1 font-semibold">{date}</Text>

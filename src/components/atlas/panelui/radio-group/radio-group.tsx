@@ -280,7 +280,10 @@ const RadioGroupItem = forwardRef<ViewRef, RadioGroupItemProps>(
 
     const indicator = hideIndicator ? null : (
       <View className={slots.indicator()}>
-        <Animated.View style={dotStyle} className={slots.dot()} />
+        {/* LockIn 30 : NativeWind n'applique pas className aux composants Reanimated ; les classes vont sur une View. */}
+        <Animated.View style={dotStyle}>
+          <View className={slots.dot()} />
+        </Animated.View>
       </View>
     );
 

@@ -70,7 +70,7 @@ export default function FocusScreen() {
   return (
     <Screen>
       <View className="gap-1">
-        <Text variant="h2">Focus</Text>
+        <Text variant="h1">Focus</Text>
         <Text className="text-muted-foreground">
           {active ? 'Une seule chose à la fois. Le reste attendra.' : 'Choisis une durée, puis lance-toi.'}
         </Text>

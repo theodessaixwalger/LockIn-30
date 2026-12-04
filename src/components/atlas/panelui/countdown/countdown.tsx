@@ -117,11 +117,15 @@ const countdownVariants = tv({
       // LockIn 30 : minuteur plein écran, chiffres en police de titre. Hauteur de ligne explicite, la
       // valeur sans unité de text-6xl n'étant pas fiable en natif.
       xl: {
-        digit: 'font-display text-[64px] leading-[72px]',
+        digit: 'font-bold text-[64px] leading-[72px] tracking-[-2.5px]',
         label: 'text-xs',
-        separator: 'font-display text-[64px] leading-[72px]',
+        separator: 'font-bold text-[64px] leading-[72px]',
         suffix: 'text-3xl',
       },
+    },
+    // LockIn 30 : chiffres clairs sur les blocs noirs du thème Saas premium UI.
+    inverse: {
+      true: { digit: 'text-white', separator: 'text-white/40', suffix: 'text-white/60', label: 'text-white/60' },
     },
   },
   compoundVariants: [
@@ -237,6 +241,7 @@ const CountdownRoot = forwardRef<ViewRef, CountdownProps>(function Countdown(
     to,
     variant = 'segmented',
     size = 'md',
+    inverse,
     units,
     trim = true,
     labels,
@@ -286,7 +291,7 @@ const CountdownRoot = forwardRef<ViewRef, CountdownProps>(function Countdown(
   }, [target]);
 
   const urgent = urgentBelow != null && left > 0 && left <= urgentBelow;
-  const variants = countdownVariants({ variant, size });
+  const variants = countdownVariants({ variant, size, inverse });
   const slots = {
     ...variants,
     digit: () => cn(variants.digit(), urgent && URGENT.digit),

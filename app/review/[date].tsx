@@ -68,7 +68,7 @@ export default function ReviewForm() {
           placeholder="Même une petite victoire compte."
           maxLength={1000}
           accessibilityLabel="Ce que tu as accompli"
-          className="min-h-28 rounded-xl"
+          className="min-h-28"
         />
       </Field>
 
@@ -84,7 +84,7 @@ export default function ReviewForm() {
           placeholder="Une seule chose, concrète."
           maxLength={1000}
           accessibilityLabel="Ce que tu pourrais améliorer demain"
-          className="min-h-28 rounded-xl"
+          className="min-h-28"
         />
         <Field.Error errors={error ? [error] : undefined} />
       </Field>

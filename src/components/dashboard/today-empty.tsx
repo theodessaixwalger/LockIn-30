@@ -5,17 +5,18 @@ import { EmptyState } from '@/components/atlas/panelui/empty-state/empty-state';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { surface } from '@/lib/theme';
 import { formatTime } from '@/utils/dates';
 
 export function TodayEmpty({ planningTime }: { planningTime?: string | null }) {
   const router = useRouter();
   return (
-    <EmptyState testID="today-empty" variant="card" className="border-white/10 bg-card/60">
+    <EmptyState testID="today-empty" variant="card" style={surface.card}>
       <EmptyState.Header>
         <EmptyState.Media variant="icon">
-          <Icon as={Target} size={18} className="text-primary" />
+          <Icon as={Target} size={18} className="text-brand" />
         </EmptyState.Media>
-        <EmptyState.Title className="font-display">Fais en sorte qu’aujourd’hui compte.</EmptyState.Title>
+        <EmptyState.Title className="text-[22px] leading-[26px] tracking-[-0.7px]">Fais en sorte qu’aujourd’hui compte.</EmptyState.Title>
         <EmptyState.Description>
           Ta journée en 3 + 1 + 1 : jusqu’à trois priorités, une session de focus, un bilan le soir.
         </EmptyState.Description>

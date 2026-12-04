@@ -1,11 +1,12 @@
+import { surface } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { Platform, TextInput } from 'react-native';
 
-function Input({ className, ...props }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+function Input({ className, style, ...props }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
   return (
     <TextInput
       className={cn(
-        'font-sans dark:bg-input/30 border-input bg-background text-foreground flex h-10 w-full min-w-0 flex-row items-center rounded-md border px-3 py-1 text-base leading-5 shadow-sm shadow-black/5 sm:h-9',
+        'font-sans border-transparent bg-secondary text-foreground flex h-12 w-full min-w-0 flex-row items-center rounded-lg border px-4 py-1 text-base leading-5',
         props.editable === false &&
         cn(
           'opacity-50',
@@ -21,6 +22,7 @@ function Input({ className, ...props }: React.ComponentProps<typeof TextInput> &
         }),
         className
       )}
+      style={[surface.field, style]}
       {...props}
     />
   );

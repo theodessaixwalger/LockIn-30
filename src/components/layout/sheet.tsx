@@ -22,10 +22,10 @@ export function Sheet({ title, subtitle, children }: { title: string; subtitle?:
           style={{ paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 8 }}
         >
           <View className="flex-1 gap-0.5">
-            <Text variant="h4">{title}</Text>
+            <Text variant="h3">{title}</Text>
             {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}
           </View>
-          <Button testID="sheet-close" size="icon" variant="secondary" className="rounded-full" accessibilityLabel="Fermer" onPress={close}>
+          <Button testID="sheet-close" size="icon" variant="secondary" accessibilityLabel="Fermer" onPress={close}>
             <Icon as={X} size={20} />
           </Button>
         </View>

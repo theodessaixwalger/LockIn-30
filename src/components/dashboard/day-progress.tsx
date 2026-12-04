@@ -2,9 +2,10 @@ import Check from 'lucide-react-native/icons/check';
 import Circle from 'lucide-react-native/icons/circle';
 import { View } from 'react-native';
 import { Card } from '@/components/atlas/panelui/card/card';
-import { Progress } from '@/components/atlas/panelui/progress/progress';
 import { Icon } from '@/components/ui/icon';
+import { Ring } from '@/components/ui/ring';
 import { Text } from '@/components/ui/text';
+import { surface } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 function message(done: number, total: number) {
@@ -14,7 +15,7 @@ function message(done: number, total: number) {
   return `Plus que ${left} priorité${left > 1 ? 's' : ''}, continue sur ta lancée.`;
 }
 
-/** Progression du jour, et la méthode 3 + 1 + 1 en un coup d'œil : priorités, une session de focus, un bilan. */
+/** Progression du jour (anneau de la démo « habitudes »), et la méthode 3 + 1 + 1 : priorités, une session de focus, un bilan. */
 export function DayProgress({ done, total, focused, reviewed }: { done: number; total: number; focused: boolean; reviewed: boolean }) {
   const percent = Math.round((done / total) * 100);
   const steps = [
@@ -23,18 +24,23 @@ export function DayProgress({ done, total, focused, reviewed }: { done: number; 
     { label: '1 bilan', done: reviewed },
   ];
   return (
-    <Card className="gap-stack border-white/10 bg-card/60 p-pad">
-      <View className="flex-row items-baseline justify-between">
-        <Text className="font-display text-3xl">
-          {done}
-          <Text className="font-display text-xl text-muted-foreground">
-            {total > 1 ? ` / ${total} priorités faites` : ' / 1 priorité faite'}
+    <Card className="gap-stack p-pad shadow-none" style={surface.card}>
+      <View className="flex-row items-center gap-stack">
+        <View accessible role="progressbar" accessibilityLabel="Progression du jour" accessibilityValue={{ min: 0, max: 100, now: percent }}>
+          <Ring value={done / total} size={80} stroke={8}>
+            <Text className="text-lg font-bold tabular-nums tracking-[-0.6px]">{percent} %</Text>
+          </Ring>
+        </View>
+        <View className="flex-1 gap-1">
+          <Text className="text-[28px] font-bold leading-8 tracking-[-1px]">
+            {done}
+            <Text className="text-base font-medium text-muted-foreground">
+              {total > 1 ? ` / ${total} priorités faites` : ' / 1 priorité faite'}
+            </Text>
           </Text>
-        </Text>
-        <Text className="font-display text-2xl text-primary">{percent} %</Text>
+          <Text className="text-sm text-muted-foreground">{message(done, total)}</Text>
+        </View>
       </View>
-      <Progress value={percent} accessibilityLabel="Progression du jour" className="h-2.5 bg-white/10" />
-      <Text className="text-sm text-muted-foreground">{message(done, total)}</Text>
       <View
         testID="day-steps"
         accessible
@@ -44,13 +50,10 @@ export function DayProgress({ done, total, focused, reviewed }: { done: number; 
         {steps.map((step) => (
           <View
             key={step.label}
-            className={cn(
-              'flex-1 flex-row items-center justify-center gap-1.5 rounded-full py-2',
-              step.done ? 'bg-primary/15' : 'bg-white/5',
-            )}
+            className={cn('flex-1 flex-row items-center justify-center gap-1.5 rounded-full py-2', step.done ? 'bg-accent' : 'bg-secondary')}
           >
-            <Icon as={step.done ? Check : Circle} size={14} className={step.done ? 'text-primary' : 'text-muted-foreground'} />
-            <Text className={cn('text-xs font-semibold', step.done ? 'text-primary' : 'text-muted-foreground')}>{step.label}</Text>
+            <Icon as={step.done ? Check : Circle} size={14} className={step.done ? 'text-brand' : 'text-muted-foreground'} />
+            <Text className={cn('text-xs font-semibold', step.done ? 'text-brand' : 'text-muted-foreground')}>{step.label}</Text>
           </View>
         ))}
       </View>

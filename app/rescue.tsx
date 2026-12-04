@@ -16,6 +16,7 @@ import { getActiveSession, startSession } from '@/database/repositories/sessions
 import { listTasks } from '@/database/repositories/tasks';
 import { useQuery } from '@/hooks/use-query';
 import { useToday } from '@/hooks/use-today';
+import { surface } from '@/lib/theme';
 
 /** Mode secours : choisir la tâche qui bloque, écrire la plus petite première action, lancer 5 minutes. */
 export default function Rescue() {
@@ -47,7 +48,7 @@ export default function Rescue() {
       </View>
 
       {active ? (
-        <Card className="gap-stack border-white/10 bg-card/60 p-pad">
+        <Card className="gap-stack p-pad shadow-none" style={surface.card}>
           <Text>Une session de focus est déjà en cours. Termine-la ou arrête-la avant d’en lancer une autre.</Text>
           <Button onPress={() => router.dismissTo('/focus')}>
             <Text>Voir la session</Text>
@@ -84,12 +85,12 @@ export default function Rescue() {
               placeholder="Ex. : ouvrir mes notes de cours et lire les deux premières pages."
               maxLength={200}
               accessibilityLabel="Ta toute première action"
-              className="min-h-24 rounded-xl"
+              className="min-h-24"
             />
             <Field.Error errors={error ? [error] : undefined} />
           </Field>
 
-          <Button testID="rescue-start" size="lg" onPress={launch}>
+          <Button testID="rescue-start" size="lg" variant="accent" onPress={launch}>
             <Icon as={Timer} size={18} />
             <Text>Lancer {RESCUE_MINUTES} minutes</Text>
           </Button>

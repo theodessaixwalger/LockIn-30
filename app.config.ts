@@ -27,9 +27,9 @@ export default (): ExpoConfig => {
     scheme: app.scheme,
     version: app.version,
     orientation: 'portrait',
-    // L'app n'a qu'un thème, sombre.
-    userInterfaceStyle: 'dark',
-    backgroundColor: theme.colors.dark.background,
+    // L'app n'a qu'un thème, clair (Saas premium UI).
+    userInterfaceStyle: 'light',
+    backgroundColor: theme.colors.light.background,
     ...(icon ? { icon } : {}),
     ios: {
       bundleIdentifier: app.bundleId,
@@ -44,7 +44,7 @@ export default (): ExpoConfig => {
       'expo-status-bar',
       'expo-sqlite',
       '@react-native-community/datetimepicker',
-      ['expo-splash-screen', { backgroundColor: theme.colors.dark.background }],
+      ['expo-splash-screen', { backgroundColor: theme.colors.light.background }],
     ],
   };
 };
