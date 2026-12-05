@@ -123,7 +123,7 @@ const countdownVariants = tv({
         suffix: 'text-3xl',
       },
     },
-    // LockIn 30 : chiffres clairs sur les blocs noirs du thème Saas premium UI.
+    // LockIn 30 : chiffres clairs sur les blocs en relief du thème Saas premium UI.
     inverse: {
       true: { digit: 'text-white', separator: 'text-white/40', suffix: 'text-white/60', label: 'text-white/60' },
     },

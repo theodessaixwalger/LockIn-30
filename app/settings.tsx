@@ -19,9 +19,8 @@ import { DEFAULT_PLANNING_TIME } from '@/constants';
 import { getProfile, restartOnboarding, updateProfile } from '@/database/repositories/profile';
 import { useQuery } from '@/hooks/use-query';
 import { surface } from '@/lib/theme';
+import { GOALS } from '@/services/onboardingService';
 import { dateToTime, timeToDate } from '@/utils/dates';
-
-const GOALS = appConfig.onboarding.questions.find((question) => question.id === 'goal')?.options ?? [];
 
 export default function Settings() {
   const db = useSQLiteContext();
@@ -63,7 +62,7 @@ export default function Settings() {
         <Field.Label>Objectif principal</Field.Label>
         <RadioGroup variant="card" value={goal} onValueChange={setGoal} accessibilityLabel="Objectif principal">
           {GOALS.map((option) => (
-            <RadioGroup.Item key={option} value={option} label={option} className="p-3" />
+            <RadioGroup.Item key={option.value} value={option.value} label={option.title} className="p-3" />
           ))}
         </RadioGroup>
       </Field>

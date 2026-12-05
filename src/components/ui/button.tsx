@@ -1,5 +1,5 @@
 // react-native-reusables (MIT, voir THIRD_PARTY_LICENSES.txt), adapté : tokens du thème, cibles tactiles de 44 pt,
-// pilules du thème Saas premium UI (encre noire, accent bleu, pastille blanche) recréées en React Native.
+// pilules du thème Saas premium UI en sombre (pilule blanche, accent bleu, pastille grise) recréées en React Native.
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Pressable, type ViewStyle } from 'react-native';
 import { TextClassContext } from '@/components/ui/text';
@@ -9,9 +9,8 @@ import { cn } from '@/lib/utils';
 const buttonVariants = cva('shrink-0 flex-row items-center justify-center gap-2 rounded-full active:scale-[0.97]', {
   variants: {
     variant: {
-      default: 'bg-ink active:opacity-90',
+      default: 'bg-primary active:opacity-90',
       accent: 'bg-brand active:opacity-90',
-      inverse: 'bg-white active:bg-white/90',
       destructive: 'bg-destructive active:bg-destructive/90',
       outline: 'border border-border bg-card active:bg-secondary',
       secondary: 'border border-border bg-card active:bg-secondary',
@@ -31,9 +30,8 @@ const buttonVariants = cva('shrink-0 flex-row items-center justify-center gap-2 
 const buttonTextVariants = cva('font-medium text-center text-foreground', {
   variants: {
     variant: {
-      default: 'text-ink-foreground',
+      default: 'text-primary-foreground',
       accent: 'font-semibold text-brand-foreground',
-      inverse: 'text-ink',
       destructive: 'text-destructive-foreground',
       outline: 'text-foreground',
       secondary: 'text-foreground',
@@ -49,10 +47,9 @@ type ButtonProps = React.ComponentProps<typeof Pressable> & React.RefAttributes<
 
 // Relief des pilules : dégradé et ombres en style natif (voir surface).
 const RELIEF: Partial<Record<NonNullable<ButtonProps['variant']>, ViewStyle>> = {
-  default: surface.ink,
+  default: surface.pill,
   accent: surface.accent,
   secondary: surface.chip,
-  inverse: surface.chip,
 };
 
 function Button({ className, variant, size, style, ...props }: ButtonProps) {

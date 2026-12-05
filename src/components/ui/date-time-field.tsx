@@ -26,7 +26,7 @@ export function DateTimeField({ mode, value, onChange, minimumDate, display = 'c
         mode={mode}
         display={display}
         locale="fr-FR"
-        themeVariant="light"
+        themeVariant="dark"
         accentColor={colors.brand}
         minimumDate={minimumDate}
         minuteInterval={mode === 'time' ? 5 : undefined}

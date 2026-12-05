@@ -6,7 +6,7 @@ export interface Choice<T extends string> {
   label: string;
 }
 
-/** Choix unique en pastilles : RadioGroup PanelUI horizontal, variante carte sans pastille radio. Choisie : pilule noire. */
+/** Choix unique en pastilles : RadioGroup PanelUI horizontal, variante carte sans pastille radio. Choisie : pilule blanche. */
 export function ChoiceChips<T extends string>({
   options,
   value,
@@ -39,10 +39,10 @@ export function ChoiceChips<T extends string>({
           hideIndicator
           className={cn(
             'min-h-11 flex-none items-center justify-center rounded-full px-4 py-2',
-            option.value === value && 'border-ink bg-ink',
+            option.value === value && 'border-primary bg-primary',
             itemClassName,
           )}
-          labelClassName={cn('text-center text-sm', option.value === value && 'text-ink-foreground')}
+          labelClassName={cn('text-center text-sm', option.value === value && 'text-primary-foreground')}
         />
       ))}
     </RadioGroup>

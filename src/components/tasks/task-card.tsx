@@ -23,11 +23,11 @@ import { formatDuration } from '@/utils/dates';
 
 /** Pastille de catégorie, comme les icônes teintées de la démo « habitudes » du thème Saas premium UI. */
 const CATEGORY_LOOK: Record<Category, { icon: LucideIcon; color: string }> = {
-  studies: { icon: GraduationCap, color: '#2f5bff' },
+  studies: { icon: GraduationCap, color: '#5f84ff' },
   work: { icon: Briefcase, color: '#d97757' },
   personal: { icon: Heart, color: '#7c6ff0' },
   sport: { icon: Dumbbell, color: '#0ea5e9' },
-  other: { icon: Sparkles, color: '#63636e' },
+  other: { icon: Sparkles, color: '#a1a1aa' },
 };
 
 export function TaskCard({ task }: { task: Task }) {

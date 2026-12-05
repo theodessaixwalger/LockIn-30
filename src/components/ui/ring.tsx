@@ -6,8 +6,8 @@ import { colors } from '@/lib/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-/** Rail de l'anneau sur fond clair (démo « habitudes » du thème Saas premium UI). */
-export const TRACK = '#e7e9f0';
+/** Rail de l'anneau sur fond sombre (démo « habitudes » du thème Saas premium UI). */
+export const TRACK = 'rgba(255, 255, 255, 0.1)';
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 

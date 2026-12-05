@@ -58,9 +58,8 @@ module.exports = {
         secondary: pair('secondary'),
         muted: pair('muted'),
         accent: pair('accent'),
-        // Saas premium UI : un seul accent bleu électrique, et l'encre des blocs noirs.
+        // Saas premium UI : un seul accent bleu électrique.
         brand: pair('brand'),
-        ink: pair('ink'),
         destructive: { ...pair('destructive'), solid: { foreground: color('destructive-foreground') } },
         success: status('success'),
         warning: status('warning'),

@@ -62,7 +62,7 @@ function Navigation() {
   const landing: Href = onboarded ? '/' : '/onboarding';
   return (
     <ThemeProvider value={navigationTheme}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={!onboarded} redirectTo={landing}>
           <Stack.Screen name="onboarding" />

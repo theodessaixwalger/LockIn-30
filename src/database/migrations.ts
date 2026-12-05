@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
  * Une entrée par version de schéma, appliquée dans l'ordre et notée dans PRAGMA user_version.
  * Ne jamais modifier une migration déjà publiée : en ajouter une à la fin.
  */
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: string[] = [
   `
   CREATE TABLE user_profile (
     id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -57,6 +57,50 @@ const MIGRATIONS: string[] = [
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   );
+  `,
+  // v2 : onboarding DAYMARK. Réponses en valeurs stables, deux obstacles, reprise à l'étape enregistrée.
+  `
+  ALTER TABLE user_profile ADD COLUMN main_obstacles_json TEXT;
+  ALTER TABLE user_profile ADD COLUMN daily_availability_minutes INTEGER CHECK (daily_availability_minutes IN (15, 30, 60, 120));
+  ALTER TABLE user_profile ADD COLUMN planning_preference TEXT CHECK (planning_preference IN ('morning', 'afternoon', 'evening', 'custom'));
+  ALTER TABLE user_profile ADD COLUMN current_onboarding_step INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE user_profile ADD COLUMN onboarding_started INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE user_profile ADD COLUMN completed_at INTEGER;
+
+  -- Les réponses de la v1 étaient des libellés français : converties, ou oubliées si inconnues.
+  UPDATE user_profile SET
+    main_goal = CASE main_goal
+      WHEN 'Gagner en discipline' THEN 'discipline'
+      WHEN 'Gagner en productivité' THEN 'productivity'
+      WHEN 'Arrêter de procrastiner' THEN 'procrastination'
+      WHEN 'Réussir mes études' THEN 'studies'
+      WHEN 'Développer mon projet perso' THEN 'personal_project'
+    END,
+    main_obstacles_json = CASE main_obstacle
+      WHEN 'Le manque de motivation' THEN '["lack_of_motivation"]'
+      WHEN 'Les distractions' THEN '["distractions"]'
+      WHEN 'Trop de temps sur mon téléphone' THEN '["phone_overuse"]'
+      WHEN 'Du mal à finir ce que je commence' THEN '["lack_of_consistency"]'
+      WHEN 'Le manque d’organisation' THEN '["poor_organization"]'
+    END,
+    daily_availability_minutes = CASE daily_availability
+      WHEN '15 minutes' THEN 15
+      WHEN '30 minutes' THEN 30
+      WHEN '1 heure' THEN 60
+      WHEN '2 heures ou plus' THEN 120
+    END,
+    planning_preference = CASE
+      WHEN planning_time IS NULL THEN NULL
+      WHEN planning_time = '07:00' THEN 'morning'
+      WHEN planning_time = '13:00' THEN 'afternoon'
+      WHEN planning_time = '20:00' THEN 'evening'
+      ELSE 'custom'
+    END,
+    onboarding_started = 1,
+    completed_at = CASE WHEN onboarding_completed = 1 THEN updated_at END;
+
+  ALTER TABLE user_profile DROP COLUMN main_obstacle;
+  ALTER TABLE user_profile DROP COLUMN daily_availability;
   `,
 ];
 

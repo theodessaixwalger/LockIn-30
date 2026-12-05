@@ -10,7 +10,7 @@ const PAD = 4;
 /** Courbe « ios » et durée des onglets du thème Saas premium UI. */
 const EASE_IOS = Easing.bezier(0.32, 0.72, 0, 1);
 
-/** Contrôle segmenté du thème Saas premium UI, recréé en React Native : une pastille blanche glisse sous l'option choisie. */
+/** Contrôle segmenté du thème Saas premium UI, recréé en React Native : une pastille grise en relief glisse sous l'option choisie. */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -43,13 +43,13 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       accessibilityLabel={accessibilityLabel}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      className="flex-row rounded-full bg-[#e6e8ee] p-1"
+      className="flex-row rounded-full bg-secondary p-1"
     >
       {segment ? (
         <Animated.View
           pointerEvents="none"
           style={[
-            { position: 'absolute', top: PAD, bottom: PAD, left: PAD, width: segment, borderRadius: 999, backgroundColor: '#ffffff' },
+            { position: 'absolute', top: PAD, bottom: PAD, left: PAD, width: segment, borderRadius: 999, backgroundColor: '#34343a' },
             surface.chip,
             slide,
           ]}

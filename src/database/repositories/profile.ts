@@ -1,30 +1,53 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { write } from '@/database/database';
+import { STEP_COUNT, type OnboardingAnswers } from '@/services/onboardingService';
 import type { Profile } from '@/types';
 
 export function getProfile(db: SQLiteDatabase): Profile | null {
   return db.getFirstSync<Profile>(
-    'SELECT name, main_goal, main_obstacle, daily_availability, planning_time, onboarding_completed FROM user_profile WHERE id = 1',
+    `SELECT name, main_goal, main_obstacles_json, daily_availability_minutes, planning_preference, planning_time,
+            current_onboarding_step, onboarding_started, onboarding_completed, completed_at
+     FROM user_profile WHERE id = 1`,
   );
 }
 
-export type OnboardingAnswers = Omit<Profile, 'onboarding_completed' | 'planning_time'> & { planning_time: string };
+const answerParams = (answers: OnboardingAnswers) =>
+  [answers.goal, JSON.stringify(answers.obstacles), answers.minutes, answers.preference, answers.time] as const;
 
-/** Fin de l'onboarding : crée ou remplace le profil, ce qui ouvre l'app (garde de app/_layout.tsx). */
+/** Autosave de l'onboarding : chaque réponse et chaque changement d'étape, pour reprendre là où on s'était arrêté. */
+export function saveOnboardingProgress(db: SQLiteDatabase, answers: OnboardingAnswers, step: number, now = Date.now()) {
+  write(
+    db,
+    `INSERT INTO user_profile (id, main_goal, main_obstacles_json, daily_availability_minutes, planning_preference, planning_time,
+                               current_onboarding_step, onboarding_started, created_at, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET
+       main_goal = excluded.main_goal, main_obstacles_json = excluded.main_obstacles_json,
+       daily_availability_minutes = excluded.daily_availability_minutes, planning_preference = excluded.planning_preference,
+       planning_time = excluded.planning_time, current_onboarding_step = excluded.current_onboarding_step,
+       onboarding_started = 1, updated_at = excluded.updated_at`,
+    ...answerParams(answers),
+    step,
+    now,
+    now,
+  );
+}
+
+/** Fin de l'onboarding, en une écriture : si elle échoue, l'onboarding n'est pas marqué terminé. Ouvre l'app (garde de app/_layout.tsx). */
 export function completeOnboarding(db: SQLiteDatabase, answers: OnboardingAnswers, now = Date.now()) {
   write(
     db,
-    `INSERT INTO user_profile (id, name, main_goal, main_obstacle, daily_availability, planning_time, onboarding_completed, created_at, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?, 1, ?, ?)
+    `INSERT INTO user_profile (id, main_goal, main_obstacles_json, daily_availability_minutes, planning_preference, planning_time,
+                               current_onboarding_step, onboarding_started, onboarding_completed, completed_at, created_at, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
-       name = excluded.name, main_goal = excluded.main_goal, main_obstacle = excluded.main_obstacle,
-       daily_availability = excluded.daily_availability, planning_time = excluded.planning_time,
-       onboarding_completed = 1, updated_at = excluded.updated_at`,
-    answers.name.trim(),
-    answers.main_goal,
-    answers.main_obstacle,
-    answers.daily_availability,
-    answers.planning_time,
+       main_goal = excluded.main_goal, main_obstacles_json = excluded.main_obstacles_json,
+       daily_availability_minutes = excluded.daily_availability_minutes, planning_preference = excluded.planning_preference,
+       planning_time = excluded.planning_time, current_onboarding_step = excluded.current_onboarding_step,
+       onboarding_started = 1, onboarding_completed = 1, completed_at = excluded.completed_at, updated_at = excluded.updated_at`,
+    ...answerParams(answers),
+    STEP_COUNT - 1,
+    now,
     now,
     now,
   );
@@ -45,7 +68,7 @@ export function updateProfile(
   );
 }
 
-/** « Revoir l'introduction » : les données restent, seul l'onboarding revient. */
+/** « Revoir l'introduction » : les réponses restent (pré-remplies), l'onboarding repart de l'accueil. */
 export function restartOnboarding(db: SQLiteDatabase, now = Date.now()) {
-  write(db, 'UPDATE user_profile SET onboarding_completed = 0, updated_at = ? WHERE id = 1', now);
+  write(db, 'UPDATE user_profile SET onboarding_completed = 0, current_onboarding_step = 0, updated_at = ? WHERE id = 1', now);
 }

@@ -16,7 +16,7 @@ import { endsAt, formatClock, remainingMs } from '@/services/focusService';
 import type { Task } from '@/types';
 import { dayRange, formatDuration } from '@/utils/dates';
 
-/** Focus du jour, en bloc noir : temps terminé aujourd'hui, session en cours, raccourci vers l'onglet Focus. */
+/** Focus du jour, en bloc en relief : temps terminé aujourd'hui, session en cours, raccourci vers l'onglet Focus. */
 export function FocusCard({ today, tasks }: { today: string; tasks: Task[] }) {
   const db = useSQLiteContext();
   const router = useRouter();

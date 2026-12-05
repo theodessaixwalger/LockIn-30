@@ -4,14 +4,21 @@ export type Category = 'studies' | 'work' | 'personal' | 'sport' | 'other';
 export type Mood = 'great' | 'good' | 'average' | 'difficult';
 export type SessionStatus = 'active' | 'completed' | 'cancelled';
 
+/** Valeurs brutes : services/onboardingService.ts les valide (parseAnswers) avant usage. */
 export interface Profile {
   name: string;
   main_goal: string | null;
-  main_obstacle: string | null;
-  daily_availability: string | null;
+  /** Tableau JSON des obstacles, deux au plus. */
+  main_obstacles_json: string | null;
+  daily_availability_minutes: number | null;
+  planning_preference: string | null;
   /** 'HH:MM' */
   planning_time: string | null;
+  /** Étape de l'onboarding à rouvrir, de 0 à 5. */
+  current_onboarding_step: number;
+  onboarding_started: number;
   onboarding_completed: number;
+  completed_at: number | null;
 }
 
 export interface Task {

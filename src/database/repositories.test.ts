@@ -3,9 +3,10 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { test } from 'node:test';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import type { TaskInput } from '@/services/taskService';
+import { parseAnswers, type OnboardingAnswers } from '@/services/onboardingService';
 import { changes } from './database';
-import { migrate } from './migrations';
-import { completeOnboarding, getProfile, restartOnboarding, updateProfile } from './repositories/profile';
+import { migrate, MIGRATIONS } from './migrations';
+import { completeOnboarding, getProfile, restartOnboarding, saveOnboardingProgress, updateProfile } from './repositories/profile';
 import { getReview, listReviews, reviewDatesBetween, saveReview } from './repositories/reviews';
 import {
   cancelSession,
@@ -20,8 +21,7 @@ import {
 import { deleteTask, getTask, listTasks, saveTask, setTaskCompleted, taskCountsByDay } from './repositories/tasks';
 
 /** Base SQLite en mémoire (node:sqlite) derrière la part synchrone de l'API expo-sqlite dont se servent les dépôts. */
-async function openDb() {
-  const raw = new DatabaseSync(':memory:');
+async function openDb(raw = new DatabaseSync(':memory:')) {
   // node:sqlite renvoie des objets sans prototype : les copier pour les comparer.
   const plain = (row: object) => ({ ...row });
   const db = {
@@ -56,34 +56,86 @@ const MIN = 60_000;
 const t0 = new Date(2026, 11, 4, 9).getTime();
 const task = (title: string, date = today): TaskInput => ({ title, description: '', category: 'studies', estimatedDuration: 30, date });
 
-test('migrations : rejouables sans erreur, schéma en version 1', async () => {
+test('migrations : rejouables sans erreur, schéma en version 2', async () => {
   const { db, raw } = await openDb();
   await migrate(db);
-  assert.equal(raw.prepare('PRAGMA user_version').get()?.user_version, 1);
+  assert.equal(raw.prepare('PRAGMA user_version').get()?.user_version, 2);
   assert.equal(raw.prepare('PRAGMA foreign_keys').get()?.foreign_keys, 1);
 });
 
-test('profil : onboarding, réglages, introduction revue sans perte de données', async () => {
+test('migration v2 : les réponses de la v1 sont converties, rien n’est perdu', async () => {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec(MIGRATIONS[0]);
+  raw.exec('PRAGMA user_version = 1');
+  raw
+    .prepare(
+      `INSERT INTO user_profile (id, name, main_goal, main_obstacle, daily_availability, planning_time, onboarding_completed, created_at, updated_at)
+       VALUES (1, 'Alex', 'Gagner en discipline', 'Le manque d’organisation', '1 heure', '08:00', 1, 5, 9)`,
+    )
+    .run();
+  const { db } = await openDb(raw);
+  assert.deepEqual(getProfile(db), {
+    name: 'Alex',
+    main_goal: 'discipline',
+    main_obstacles_json: '["poor_organization"]',
+    daily_availability_minutes: 60,
+    planning_preference: 'custom',
+    planning_time: '08:00',
+    current_onboarding_step: 0,
+    onboarding_started: 1,
+    onboarding_completed: 1,
+    completed_at: 9,
+  });
+});
+
+const answers: OnboardingAnswers = {
+  goal: 'discipline',
+  obstacles: ['distractions', 'phone_overuse'],
+  minutes: 30,
+  preference: 'morning',
+  time: '07:00',
+};
+
+test('onboarding : sauvegarde à chaque réponse, reprise, fin horodatée', async () => {
   const { db, raw } = await openDb();
   assert.equal(getProfile(db), null);
-  const answers = {
-    name: '  Alex ',
-    main_goal: 'Gagner en discipline',
-    main_obstacle: 'Les distractions',
-    daily_availability: '30 minutes',
-    planning_time: '08:00',
-  };
-  completeOnboarding(db, answers);
-  assert.deepEqual(getProfile(db), { ...answers, name: 'Alex', onboarding_completed: 1 });
 
-  updateProfile(db, { name: ' Alex D. ', main_goal: null, planning_time: '07:30' });
-  restartOnboarding(db);
-  assert.deepEqual(getProfile(db), { ...answers, name: 'Alex D.', main_goal: null, planning_time: '07:30', onboarding_completed: 0 });
+  saveOnboardingProgress(db, { ...answers, obstacles: [], minutes: null, preference: null, time: null }, 2, 100);
+  let profile = getProfile(db)!;
+  assert.equal(profile.current_onboarding_step, 2);
+  assert.equal(profile.onboarding_started, 1);
+  assert.equal(profile.onboarding_completed, 0);
+  assert.equal(parseAnswers(profile).goal, 'discipline');
 
-  // Refaire l'onboarding remplace l'unique ligne.
-  completeOnboarding(db, answers);
+  saveOnboardingProgress(db, answers, 5, 200);
+  assert.deepEqual(parseAnswers(getProfile(db)), answers, 'relu tel quel après « fermeture »');
+  assert.equal(getProfile(db)?.completed_at, null);
+
+  completeOnboarding(db, answers, 300);
+  profile = getProfile(db)!;
+  assert.equal(profile.onboarding_completed, 1);
+  assert.equal(profile.completed_at, 300);
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM user_profile').get()?.n, 1);
-  assert.equal(getProfile(db)?.onboarding_completed, 1);
+});
+
+test('onboarding : une valeur refusée par la base ne marque pas l’onboarding terminé', async () => {
+  const { db } = await openDb();
+  saveOnboardingProgress(db, answers, 5);
+  assert.throws(() => completeOnboarding(db, { ...answers, minutes: 45 as OnboardingAnswers['minutes'] }));
+  assert.equal(getProfile(db)?.onboarding_completed, 0);
+});
+
+test('profil : réglages, introduction revue sans perte de données', async () => {
+  const { db } = await openDb();
+  completeOnboarding(db, answers);
+  updateProfile(db, { name: ' Alex D. ', main_goal: 'studies', planning_time: '07:30' });
+  restartOnboarding(db);
+  const profile = getProfile(db)!;
+  assert.equal(profile.name, 'Alex D.');
+  assert.equal(profile.onboarding_completed, 0);
+  assert.equal(profile.current_onboarding_step, 0, 'repart de l’accueil');
+  // Les réponses restent, pré-remplies ; l'heure modifiée dans les réglages devient une heure personnalisée.
+  assert.deepEqual(parseAnswers(profile), { ...answers, goal: 'studies', preference: 'custom', time: '07:30' });
 });
 
 test('priorités : trois par jour, y compris en changeant de jour', async () => {

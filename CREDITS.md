@@ -14,7 +14,7 @@ Composants et ressources issus de bibliothèques tierces (registre Component Atl
 - Licence : LicenseRef-Personnel (création personnelle, libre d’usage)
   - Source : registre Component Atlas, `saas-premium-ui/theme`
   - Éléments : tokens (couleurs, rayons, ombres, verre, courbes d’animation) ; composants web recréés en React Native
-    (bouton pill noir, bouton accent bleu, contrôle segmenté, point de statut, cartes de l’écran de démo « habitudes »,
+    (bouton pill blanc, bouton accent bleu, contrôle segmenté, point de statut, cartes de l’écran de démo « habitudes »,
     cadran du minuteur de la démo « entraînement »)
 
 ## Mobile Base
