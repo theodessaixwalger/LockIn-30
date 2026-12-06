@@ -1,163 +1,213 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import Clock from 'lucide-react-native/icons/clock';
+import Plus from 'lucide-react-native/icons/plus';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import { useState } from 'react';
-import { Alert } from 'react-native';
-import { Field } from '@/components/atlas/panelui/field/field';
-import { Sheet } from '@/components/layout/sheet';
-import { Button } from '@/components/ui/button';
-import { ChoiceChips } from '@/components/ui/choice-chips';
-import { DateTimeField } from '@/components/ui/date-time-field';
-import { Icon } from '@/components/ui/icon';
-import { Input } from '@/components/ui/input';
-import { Text } from '@/components/ui/text';
-import { Textarea } from '@/components/ui/textarea';
-import { CATEGORY_LABELS, TASK_DURATIONS } from '@/constants';
-import { deleteTask, getTask, saveTask } from '@/database/repositories/tasks';
-import { useToday } from '@/hooks/use-today';
-import { parseMinutes, TITLE_MAX, type TaskErrors } from '@/services/taskService';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { Chip, TextButton } from '@/components/daymark/controls';
+import { DaymarkCTA } from '@/components/daymark/cta';
+import { DaymarkField } from '@/components/daymark/field';
+import { MinutesSheet } from '@/components/daymark/minutes-sheet';
+import { Reveal } from '@/components/daymark/motion';
+import { DaymarkScreen, ScreenHeader } from '@/components/daymark/screen';
+import { CATEGORY_ICONS } from '@/components/tasks/category';
+import { CATEGORY_LABELS, DESCRIPTION_MAX, MAX_DAILY_TASKS, MAX_TASK_MINUTES, TASK_DURATIONS } from '@/constants';
+import { usePriorityForm } from '@/hooks/use-priority-form';
+import { TITLE_MAX } from '@/services/taskService';
+import { dm, motion, space, type } from '@/theme/daymark';
 import type { Category } from '@/types';
-import { dayKey, parseDay } from '@/utils/dates';
+import { formatDuration } from '@/utils/dates';
 
-const CATEGORIES = (Object.keys(CATEGORY_LABELS) as Category[]).map((value) => ({ value, label: CATEGORY_LABELS[value] }));
-const DURATIONS = [...TASK_DURATIONS.map((m) => ({ value: String(m), label: `${m} min` })), { value: 'custom', label: 'Personnalisée' }];
+const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
+const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Création (`/task/new`) ou modification (`/task/<id>`) d'une priorité. */
-export default function TaskForm() {
+/** 08 — Create Priority : une intention devient une priorité du jour. Même formulaire pour la modifier. */
+export default function PriorityScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const db = useSQLiteContext();
   const router = useRouter();
-  const today = useToday();
-  const isNew = id === 'new';
-  // Lue une fois : après une suppression, le formulaire garde son contenu le temps de se fermer.
-  const [task] = useState(() => (isNew ? null : getTask(db, Number(id))));
+  const form = usePriorityForm(id ?? 'new');
+  const { fields, set } = form;
+  const [custom, setCustom] = useState(false);
+  const [describing, setDescribing] = useState(fields.description.length > 0);
+  const preset = fields.minutes != null && TASK_DURATIONS.includes(fields.minutes);
+  const label = form.isNew ? 'Ajouter à ma journée' : 'Enregistrer les modifications';
+  const header = <ScreenHeader section="TODAY" onBack={() => router.back()} />;
 
-  const [title, setTitle] = useState(task?.title ?? '');
-  const [description, setDescription] = useState(task?.description ?? '');
-  const [category, setCategory] = useState<Category>(task?.category ?? 'studies');
-  const preset = task && !TASK_DURATIONS.includes(task.estimated_duration) ? 'custom' : String(task?.estimated_duration ?? 30);
-  const [duration, setDuration] = useState(preset);
-  const [customMinutes, setCustomMinutes] = useState(preset === 'custom' ? String(task?.estimated_duration) : '');
-  const [date, setDate] = useState(task?.task_date ?? today);
-  const [errors, setErrors] = useState<TaskErrors>({});
-
-  // Lien vers une priorité supprimée ou inexistante.
-  if (!isNew && !task)
+  if (form.missing)
     return (
-      <Sheet title="Priorité">
-        <Text className="text-muted-foreground">Cette priorité n’existe plus.</Text>
-      </Sheet>
+      <DaymarkScreen variant="today" header={header}>
+        <Text style={type.heading}>Cette priorité n’existe plus.</Text>
+        <Text style={type.caption}>Elle a peut-être été supprimée.</Text>
+      </DaymarkScreen>
     );
 
-  const save = () => {
-    const estimatedDuration = duration === 'custom' ? parseMinutes(customMinutes) : Number(duration);
-    const result = saveTask(db, { title, description, category, estimatedDuration, date }, today, task);
-    if (Object.keys(result).length) setErrors(result);
-    else router.back();
-  };
-
-  const confirmDelete = () =>
-    Alert.alert('Supprimer cette priorité ?', 'Elle disparaîtra de ta journée. Cette action est définitive.', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: () => {
-          router.back();
-          if (task) deleteTask(db, task.id);
-        },
-      },
-    ]);
-
   return (
-    <Sheet title={isNew ? 'Nouvelle priorité' : 'Modifier la priorité'}>
-      <Field invalid={!!errors.title}>
-        <Field.Label isRequired>Titre</Field.Label>
-        <Input
+    <DaymarkScreen
+      testID="priority-form"
+      variant="today"
+      header={header}
+      error={form.failure}
+      keyboardAction={{ label, onPress: form.save, disabled: !form.canSave }}
+      footer={<DaymarkCTA testID="task-save" label={label} disabled={!form.canSave} state={form.state} feedback="none" onPress={form.save} />}
+    >
+      <Reveal style={styles.slots}>
+        <Text style={styles.mode}>{form.isNew ? 'NOUVELLE PRIORITÉ' : 'MODIFIER LA PRIORITÉ'}</Text>
+        <View style={styles.slotRow} accessible accessibilityLabel={`Priorité ${form.slot} sur ${MAX_DAILY_TASKS}`}>
+          {Array.from({ length: MAX_DAILY_TASKS }, (_, i) => (
+            <View
+              key={i}
+              style={[styles.diamond, i < form.count && styles.diamondFilled, i === form.slot - 1 && styles.diamondCurrent]}
+            />
+          ))}
+          <Text style={styles.slotText}>
+            {pad(form.slot)} / {pad(MAX_DAILY_TASKS)} PRIORITIES
+          </Text>
+        </View>
+      </Reveal>
+
+      <View style={styles.intro}>
+        <Reveal index={1}>
+          <Text style={type.eyebrow}>MAKE IT HAPPEN</Text>
+        </Reveal>
+        <Reveal index={2}>
+          <Text style={type.displayMedium} role="heading" maxFontSizeMultiplier={1.25}>
+            Qu’est-ce qui compte pour toi aujourd’hui ?
+          </Text>
+        </Reveal>
+        <Reveal index={3}>
+          <Text style={type.body}>Choisis une action importante et donne-lui la place qu’elle mérite.</Text>
+        </Reveal>
+      </View>
+
+      {form.full ? (
+        <Text style={styles.notice} role="alert">
+          Tu as déjà {MAX_DAILY_TASKS} priorités aujourd’hui. C’est le maximum, pour rester sur l’essentiel.
+        </Text>
+      ) : null}
+
+      <Reveal index={4}>
+        <DaymarkField
           testID="task-title"
-          value={title}
-          onChangeText={(text) => {
-            setTitle(text);
-            setErrors((e) => ({ ...e, title: undefined }));
-          }}
-          placeholder="Ex. : réviser le chapitre 3 de marketing"
+          label="NOM DE LA PRIORITÉ"
+          value={fields.title}
+          onChangeText={set.title}
+          placeholder="Exemple : Terminer mon projet de fin d’année"
           maxLength={TITLE_MAX}
-          autoFocus={isNew}
+          autoFocus={form.isNew && !form.full}
           returnKeyType="done"
-          accessibilityLabel="Titre"
+          submitBehavior="blurAndSubmit"
+          error={form.errors.title}
         />
-        <Field.Error errors={errors.title ? [errors.title] : undefined} />
-      </Field>
+      </Reveal>
 
-      <Field>
-        <Field.Label>Description (facultatif)</Field.Label>
-        <Textarea
-          testID="task-description"
-          value={description}
-          onChangeText={setDescription}
-          placeholder="Ce qui t’aidera à t’y mettre."
-          maxLength={500}
-          accessibilityLabel="Description"
-          className="min-h-24"
-        />
-      </Field>
+      <Reveal index={5} style={styles.group}>
+        <Text style={styles.label}>
+          CATÉGORIE <Text style={styles.optional}>· FACULTATIF</Text>
+        </Text>
+        <View style={styles.chips} role="radiogroup" accessibilityLabel="Catégorie">
+          {CATEGORIES.map((value) => (
+            <Chip
+              key={value}
+              testID={`category-${value}`}
+              label={CATEGORY_LABELS[value]}
+              icon={CATEGORY_ICONS[value]}
+              selected={fields.category === value}
+              // Toucher la catégorie choisie la retire : elle reste facultative.
+              onPress={() => set.category(fields.category === value ? null : value)}
+            />
+          ))}
+        </View>
+      </Reveal>
 
-      <Field>
-        <Field.Label>Catégorie</Field.Label>
-        <ChoiceChips options={CATEGORIES} value={category} onChange={setCategory} accessibilityLabel="Catégorie" />
-      </Field>
-
-      <Field invalid={!!errors.estimatedDuration}>
-        <Field.Label>Durée estimée</Field.Label>
-        <ChoiceChips
-          options={DURATIONS}
-          value={duration}
-          onChange={(value) => {
-            setDuration(value);
-            setErrors((e) => ({ ...e, estimatedDuration: undefined }));
-          }}
-          accessibilityLabel="Durée estimée"
-        />
-        {duration === 'custom' ? (
-          <Input
-            testID="task-custom-duration"
-            value={customMinutes}
-            onChangeText={setCustomMinutes}
-            keyboardType="number-pad"
-            placeholder="Minutes, ex. : 90"
-            maxLength={3}
-            accessibilityLabel="Durée en minutes"
-            className="w-48"
+      <Reveal index={6} style={styles.group}>
+        <Text style={styles.label}>
+          DURÉE ESTIMÉE <Text style={styles.optional}>· FACULTATIF</Text>
+        </Text>
+        <View style={styles.chips} role="radiogroup" accessibilityLabel="Durée estimée">
+          {TASK_DURATIONS.map((minutes) => (
+            <Chip
+              key={minutes}
+              testID={`duration-${minutes}`}
+              label={`${minutes} min`}
+              selected={fields.minutes === minutes}
+              onPress={() => set.minutes(fields.minutes === minutes ? null : minutes)}
+            />
+          ))}
+          <Chip
+            testID="duration-custom"
+            icon={Clock}
+            label={fields.minutes != null && !preset ? formatDuration(fields.minutes) : 'Personnalisée'}
+            accessibilityLabel={fields.minutes != null && !preset ? `Durée personnalisée : ${formatDuration(fields.minutes)}` : 'Durée personnalisée'}
+            selected={fields.minutes != null && !preset}
+            onPress={() => setCustom(true)}
           />
-        ) : null}
-        <Field.Error errors={errors.estimatedDuration ? [errors.estimatedDuration] : undefined} />
-      </Field>
+        </View>
+        {form.errors.estimatedDuration ? <Text style={styles.error}>{form.errors.estimatedDuration}</Text> : null}
+      </Reveal>
 
-      <Field invalid={!!errors.date}>
-        <Field.Label>Jour</Field.Label>
-        <DateTimeField
-          mode="date"
-          value={parseDay(date)}
-          minimumDate={parseDay(today)}
-          onChange={(value) => {
-            setDate(dayKey(value));
-            setErrors((e) => ({ ...e, date: undefined }));
-          }}
-          accessibilityLabel="Jour de la priorité"
-        />
-        <Field.Description>Une priorité prévue un autre jour s’affichera sur l’accueil ce jour-là.</Field.Description>
-        <Field.Error errors={errors.date ? [errors.date] : undefined} />
-      </Field>
+      <Reveal index={7}>
+        {describing ? (
+          <Animated.View entering={FadeIn.duration(motion.reveal)}>
+            <DaymarkField
+              testID="task-description"
+              label="DESCRIPTION"
+              value={fields.description}
+              onChangeText={set.description}
+              placeholder="Ce qu’il faut savoir pour t’y mettre"
+              maxLength={DESCRIPTION_MAX}
+              multiline
+              minHeight={110}
+              autoFocus={fields.description.length === 0}
+              error={form.errors.description}
+            />
+          </Animated.View>
+        ) : (
+          <TextButton testID="add-description" label="Ajouter une description" icon={Plus} tone="violet" onPress={() => setDescribing(true)} style={styles.left} />
+        )}
+      </Reveal>
 
-      <Button testID="task-save" size="lg" onPress={save}>
-        <Text>{isNew ? 'Ajouter la priorité' : 'Enregistrer'}</Text>
-      </Button>
-      {isNew ? null : (
-        <Button testID="task-delete" variant="ghost" className="-mt-6" onPress={confirmDelete}>
-          <Icon as={Trash2} size={18} className="text-destructive" />
-          <Text className="text-destructive">Supprimer la priorité</Text>
-        </Button>
-      )}
-    </Sheet>
+      {!form.isNew ? (
+        <TextButton testID="task-delete" label="Supprimer cette priorité" icon={Trash2} tone="danger" onPress={form.remove} style={styles.left} />
+      ) : null}
+
+      <MinutesSheet
+        visible={custom}
+        title="Combien de temps lui donnes-tu ?"
+        initial={preset ? null : fields.minutes}
+        min={1}
+        max={MAX_TASK_MINUTES}
+        onClose={() => setCustom(false)}
+        onConfirm={(minutes) => {
+          set.minutes(minutes);
+          setCustom(false);
+        }}
+      />
+    </DaymarkScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  slots: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' },
+  mode: { ...type.eyebrow, color: dm.text, fontSize: 10.5 },
+  slotRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  diamond: {
+    width: 9,
+    height: 9,
+    transform: [{ rotate: '45deg' }],
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 1.5,
+  },
+  diamondFilled: { backgroundColor: dm.lavender, borderColor: dm.lavender },
+  diamondCurrent: { borderColor: dm.violet, backgroundColor: 'rgba(151,133,255,0.35)', boxShadow: '0 0 10px rgba(151,133,255,0.9)' },
+  slotText: { ...type.eyebrow, fontSize: 10, letterSpacing: 1.6, color: dm.textMuted, marginLeft: 4, fontVariant: ['tabular-nums'] },
+  intro: { gap: space.sm },
+  notice: { ...type.caption, color: dm.lavender },
+  group: { gap: space.sm },
+  label: { ...type.eyebrow, color: dm.textSecondary, fontSize: 11 },
+  optional: { color: dm.textMuted },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  error: { ...type.caption, color: dm.danger },
+  left: { alignSelf: 'flex-start' },
+});

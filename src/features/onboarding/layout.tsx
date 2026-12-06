@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Reveal } from '@/components/daymark/motion';
-import { dm, gutter, motion, space, type } from '@/theme/daymark';
+import { Footer } from '@/components/daymark/screen';
+import { gutter, space, type } from '@/theme/daymark';
+
+export { Footer };
 
 /** Place de l'orbe du parcours dans un écran : centre (contenu non défilé) et taille. */
 export type OrbSlot = { x: number; y: number; size: number };
@@ -24,42 +25,6 @@ export function OrbPlace({ label, style, onPlace }: { label: string; style: Styl
         onPlace({ x: x + width / 2, y: y + height / 2, size: Math.floor(Math.min(width, height)) });
       }}
     />
-  );
-}
-
-/**
- * Pied d'écran fixe : message éventuel, puis le CTA, au-dessus de la zone de sécurité du bas.
- * `fade` : au-dessus d'un contenu qui défile, celui-ci s'efface sous le pied plutôt que d'être coupé net.
- */
-export function Footer({
-  notice,
-  error,
-  fade = false,
-  children,
-}: {
-  notice?: ReactNode;
-  error?: string | null;
-  fade?: boolean;
-  children: ReactNode;
-}) {
-  const insets = useSafeAreaInsets();
-  return (
-    <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) + space.xs }]}>
-      {fade ? <View pointerEvents="none" style={styles.fade} /> : null}
-      {notice}
-      {error ? (
-        <Animated.Text
-          entering={FadeIn.duration(motion.small)}
-          exiting={FadeOut.duration(motion.micro)}
-          style={styles.error}
-          role="alert"
-          accessibilityLiveRegion="polite"
-        >
-          {error}
-        </Animated.Text>
-      ) : null}
-      {children}
-    </View>
   );
 }
 
@@ -126,15 +91,4 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: gutter, paddingTop: space.xl, paddingBottom: space.xxl, gap: space.xl },
   intro: { gap: space.sm },
-  footer: { paddingHorizontal: gutter, paddingTop: space.sm, gap: space.sm },
-  fade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: -32,
-    bottom: 0,
-    // Opaque dès le bord de la zone qui défile (32 points), quelle que soit la hauteur du pied.
-    backgroundImage: 'linear-gradient(180deg, rgba(8,9,13,0) 0px, rgba(8,9,13,0.78) 32px, rgba(8,9,13,0.78) 100%)',
-  },
-  error: { ...type.caption, color: dm.danger, textAlign: 'center' },
 });

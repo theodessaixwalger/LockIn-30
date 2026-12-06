@@ -1,6 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { completeOnboarding, getProfile, saveOnboardingProgress } from '@/database/repositories/profile';
+import { track } from '@/services/analytics';
 import { parseAnswers, resumeStep, type OnboardingAnswers } from '@/services/onboardingService';
 
 const SAVE_ERROR = 'Impossible d’enregistrer ta réponse sur cet appareil. Réessaie.';
@@ -45,7 +46,10 @@ export function useOnboarding() {
     /** Vrai si le profil final est enregistré : la garde de app/_layout.tsx ouvre alors l'app. */
     complete: () => {
       try {
+        // « Revoir l'introduction » refait l'onboarding : seule la première fin compte.
+        const first = !getProfile(db)?.completed_at;
         completeOnboarding(db, state.answers);
+        if (first) track('onboarding_completed');
         return true;
       } catch {
         setError(FINISH_ERROR);

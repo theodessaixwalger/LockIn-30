@@ -14,37 +14,41 @@ export function getTask(db: SQLiteDatabase, id: number): Task | null {
 }
 
 /**
- * Valide (dont la limite de trois par jour) puis crée la priorité, ou modifie `existing`.
- * Renvoie les erreurs : un objet vide veut dire « enregistrée ».
+ * Valide (dont la limite de trois par jour) puis crée la priorité pour `today`, ou modifie `existing`, qui garde son
+ * jour. Comptage et écriture dans une transaction. Renvoie les erreurs : un objet vide veut dire « enregistrée ».
  */
-export function saveTask(db: SQLiteDatabase, input: TaskInput, today: string, existing?: Task | null): TaskErrors {
-  const others =
-    db.getFirstSync<{ count: number }>(
-      'SELECT COUNT(*) AS count FROM daily_tasks WHERE task_date = ? AND id != ?',
-      input.date,
-      existing?.id ?? -1,
-    )?.count ?? 0;
-  const errors = validateTask(input, { today, otherTasksOnDate: others, originalDate: existing?.task_date });
-  if (Object.keys(errors).length) return errors;
+export function saveTask(db: SQLiteDatabase, input: TaskInput, today: string, existing?: Task | null, now = Date.now()): TaskErrors {
+  const date = existing?.task_date ?? today;
+  let errors: TaskErrors = {};
+  db.withTransactionSync(() => {
+    const others =
+      db.getFirstSync<{ count: number }>(
+        'SELECT COUNT(*) AS count FROM daily_tasks WHERE task_date = ? AND id != ?',
+        date,
+        existing?.id ?? -1,
+      )?.count ?? 0;
+    errors = validateTask(input, { otherTasksOnDate: others });
+    if (Object.keys(errors).length) return;
 
-  const now = Date.now();
-  const fields = [input.title.trim(), input.description.trim() || null, input.category, input.estimatedDuration, input.date];
-  if (existing)
-    write(
-      db,
-      'UPDATE daily_tasks SET title = ?, description = ?, category = ?, estimated_duration = ?, task_date = ?, updated_at = ? WHERE id = ?',
-      ...fields,
-      now,
-      existing.id,
-    );
-  else
-    write(
-      db,
-      'INSERT INTO daily_tasks (title, description, category, estimated_duration, task_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      ...fields,
-      now,
-      now,
-    );
+    const fields = [input.title.trim(), input.description.trim() || null, input.category, input.estimatedDuration];
+    if (existing)
+      write(
+        db,
+        'UPDATE daily_tasks SET title = ?, description = ?, category = ?, estimated_duration = ?, updated_at = ? WHERE id = ?',
+        ...fields,
+        now,
+        existing.id,
+      );
+    else
+      write(
+        db,
+        'INSERT INTO daily_tasks (title, description, category, estimated_duration, task_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ...fields,
+        date,
+        now,
+        now,
+      );
+  });
   return errors;
 }
 
@@ -59,7 +63,7 @@ export function setTaskCompleted(db: SQLiteDatabase, id: number, completed: bool
   );
 }
 
-/** Les sessions de focus liées gardent leur durée, sans priorité (ON DELETE SET NULL). */
+/** Les sessions de focus et Rescue liées gardent leur durée, sans priorité (ON DELETE SET NULL). */
 export function deleteTask(db: SQLiteDatabase, id: number) {
   write(db, 'DELETE FROM daily_tasks WHERE id = ?', id);
 }

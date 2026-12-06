@@ -33,7 +33,18 @@ export function AmbientGlow({ color, size, style }: { color: string; size: numbe
   );
 }
 
-export type BackgroundVariant = 'welcome' | 'selection' | 'obstacles' | 'commitment' | 'rhythm' | 'completion';
+export type BackgroundVariant =
+  | 'welcome'
+  | 'selection'
+  | 'obstacles'
+  | 'commitment'
+  | 'rhythm'
+  | 'completion'
+  | 'today'
+  | 'progress'
+  | 'focus'
+  | 'journal'
+  | 'rescue';
 export type RhythmTone = 'morning' | 'afternoon' | 'evening';
 
 /** Une source : centre (fractions de l'écran), diamètre (fraction de la largeur), intensité. */
@@ -100,6 +111,41 @@ const SCENES: Record<BackgroundVariant | `rhythm-${RhythmTone}`, Scene> = {
     { x: 0.08, y: 0.12, d: 1.2, o: 0.16 },
     { x: 0.92, y: 0.84, d: 1.2, o: 0.14 },
     { x: 0.5, y: 0.3, d: 0.9, o: 0.08 },
+  ],
+  // Écrans de l'app : même langage, intensité selon le rôle de l'écran (Dashboard.md §2.2).
+  // Today : la lumière part du haut à droite, derrière le ProgressCore, et descend en diagonale.
+  today: [
+    { x: 0.86, y: 0.16, d: 1.5, o: 0.3 },
+    { x: 0.04, y: 0.46, d: 1.5, o: 0.13 },
+    { x: 0.55, y: 0.9, d: 1.9, o: 0.12 },
+    { x: 0.3, y: -0.04, d: 1.5, o: 0.06 },
+  ],
+  progress: [
+    { x: 0.5, y: 0.3, d: 1.6, o: 0.34 },
+    { x: 0.96, y: 0.62, d: 1.5, o: 0.13 },
+    { x: 0.08, y: 0.84, d: 1.7, o: 0.12 },
+    { x: 0.5, y: -0.04, d: 1.4, o: 0.06 },
+  ],
+  // Focus : une seule source concentrée derrière le noyau, les bords retombent dans le graphite.
+  focus: [
+    { x: 0.5, y: 0.4, d: 1.45, o: 0.42 },
+    { x: 0.5, y: 0.46, d: 0.9, o: 0.1 },
+    { x: 0.5, y: 0.96, d: 1.6, o: 0.08 },
+    { x: 0.5, y: 0.0, d: 1.2, o: 0.03 },
+  ],
+  // Journal : plus calme, lavande froide et blanc diffus, le violet en retrait.
+  journal: [
+    { x: 0.16, y: 0.2, d: 1.5, o: 0.16 },
+    { x: 0.94, y: 0.58, d: 1.5, o: 0.1 },
+    { x: 0.8, y: 0.14, d: 1.5, o: 0.2 },
+    { x: 0.4, y: 0.9, d: 1.8, o: 0.07 },
+  ],
+  // Rescue : halo violet plus intense, resserré sur le noyau.
+  rescue: [
+    { x: 0.5, y: 0.36, d: 1.35, o: 0.52 },
+    { x: 0.5, y: 0.4, d: 0.8, o: 0.14 },
+    { x: 0.2, y: 0.9, d: 1.6, o: 0.1 },
+    { x: 0.5, y: -0.02, d: 1.2, o: 0.04 },
   ],
 };
 

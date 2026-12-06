@@ -27,6 +27,7 @@ test('dates', async (t) => {
   await t.test('affichage en français', () => {
     assert.equal(d.formatLongDate('2026-12-07', '2026-12-04'), 'Lundi 7 décembre');
     assert.equal(d.formatLongDate('2025-12-07', '2026-12-04'), 'Dimanche 7 décembre 2025');
+    assert.equal(d.formatMonth('2026-12'), 'Décembre 2026');
     assert.equal(d.formatDuration(45), '45 min');
     assert.equal(d.formatDuration(65), '1 h 05');
     assert.equal(d.formatDuration(120), '2 h');

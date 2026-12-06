@@ -1,97 +1,129 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
-import { Field } from '@/components/atlas/panelui/field/field';
-import { Sheet } from '@/components/layout/sheet';
-import { Button } from '@/components/ui/button';
-import { ChoiceChips } from '@/components/ui/choice-chips';
-import { Text } from '@/components/ui/text';
-import { Textarea } from '@/components/ui/textarea';
-import { MOOD_LABELS } from '@/constants';
-import { getReview, saveReview } from '@/database/repositories/reviews';
-import { useToday } from '@/hooks/use-today';
-import type { Mood } from '@/types';
+import Check from 'lucide-react-native/icons/check';
+import { StyleSheet, Text, View } from 'react-native';
+import { DaymarkCTA } from '@/components/daymark/cta';
+import { DaymarkField } from '@/components/daymark/field';
+import { Reveal } from '@/components/daymark/motion';
+import { DaymarkScreen, ScreenHeader } from '@/components/daymark/screen';
+import { MoodSelector } from '@/components/journal/mood';
+import { REVIEW_MAX } from '@/constants';
+import { useDailyReview } from '@/hooks/use-daily-review';
+import { dm, space, type } from '@/theme/daymark';
 import { formatLongDate } from '@/utils/dates';
 
-const MOODS = (Object.keys(MOOD_LABELS) as Mood[]).map((value) => ({ value, label: MOOD_LABELS[value] }));
+const SAVE = 'Enregistrer mon bilan';
+const SAVED = { pending: 'Enregistrement…', draft: 'Brouillon enregistré', completed: 'Bilan complété' } as const;
 
-/** Bilan d'un jour (`/review/AAAA-MM-JJ`) : création ou modification, un seul par jour. */
-export default function ReviewForm() {
+/** 11 — Daily Review Editor (`/review/AAAA-MM-JJ`) : le bilan d'un jour, à écrire, relire ou modifier. */
+export default function ReviewEditor() {
   const { date } = useLocalSearchParams<{ date: string }>();
-  const db = useSQLiteContext();
   const router = useRouter();
-  const today = useToday();
-  // Le paramètre vient d'une URL : un jour bien formé, pas dans le futur.
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && date <= today;
-  const [review] = useState(() => (valid ? getReview(db, date) : null));
-  const [mood, setMood] = useState<Mood | undefined>(review?.mood ?? undefined);
-  const [accomplishment, setAccomplishment] = useState(review?.accomplishment ?? '');
-  const [improvement, setImprovement] = useState(review?.improvement ?? '');
-  const [error, setError] = useState<string>();
+  const review = useDailyReview(date ?? '');
+  const { fields, set } = review;
+  const header = <ScreenHeader section="JOURNAL" onBack={() => router.back()} />;
 
-  if (!valid)
+  if (!review.valid)
     return (
-      <Sheet title="Bilan">
-        <Text className="text-muted-foreground">Ce bilan n’existe pas.</Text>
-      </Sheet>
+      <DaymarkScreen variant="journal" header={header}>
+        <Text style={type.heading}>Ce bilan n’existe pas.</Text>
+      </DaymarkScreen>
     );
 
-  const isToday = date === today;
-  const save = () => {
-    if (!accomplishment.trim() && !improvement.trim()) return setError('Réponds au moins à l’une des deux questions.');
-    saveReview(db, date, { accomplishment, improvement, mood: mood ?? null });
-    router.back();
-  };
+  const questions = review.isToday
+    ? ['Qu’as-tu accompli aujourd’hui ?', 'Que pourrais-tu améliorer demain ?']
+    : ['Qu’as-tu accompli ce jour-là ?', 'Que voulais-tu améliorer ensuite ?'];
+  const notice =
+    review.saved || !review.complete ? (
+      <View style={styles.status}>
+        {review.saved ? (
+          <View style={styles.statusRow}>
+            {review.saved !== 'pending' ? <Check size={13} color={dm.lavender} strokeWidth={2.6} /> : null}
+            <Text style={styles.statusText}>{SAVED[review.saved]}</Text>
+          </View>
+        ) : null}
+        {!review.complete ? <Text style={styles.hint}>Réponds aux deux questions pour enregistrer ton bilan.</Text> : null}
+      </View>
+    ) : null;
 
   return (
-    <Sheet title={isToday ? 'Bilan du jour' : 'Bilan'} subtitle={formatLongDate(date, today)}>
-      <Field>
-        <Field.Label>Comment s’est passée ta journée ? (facultatif)</Field.Label>
-        <ChoiceChips
-          options={MOODS}
-          value={mood}
-          onChange={setMood}
-          accessibilityLabel="Humeur de la journée"
-          itemClassName="min-w-[40%] flex-1"
-        />
-      </Field>
+    <DaymarkScreen
+      testID="review-editor"
+      variant="journal"
+      header={header}
+      error={review.failure}
+      notice={notice}
+      keyboardAction={{ label: SAVE, onPress: review.save, disabled: !review.complete }}
+      footer={<DaymarkCTA testID="review-save" label={SAVE} disabled={!review.complete} state={review.state} feedback="none" onPress={review.save} />}
+    >
+      <Reveal style={styles.intro}>
+        <Text style={type.eyebrow}>{formatLongDate(date, review.today)}</Text>
+        <Text style={type.displayMedium} role="heading" maxFontSizeMultiplier={1.25}>
+          {review.isToday ? 'Ton bilan du jour.' : 'Ton bilan.'}
+        </Text>
+      </Reveal>
 
-      <Field invalid={!!error}>
-        <Field.Label>{isToday ? 'Qu’as-tu accompli aujourd’hui ?' : 'Qu’as-tu accompli ce jour-là ?'}</Field.Label>
-        <Textarea
+      <Reveal index={1}>
+        <DaymarkField
           testID="review-accomplishment"
-          value={accomplishment}
-          onChangeText={(text) => {
-            setAccomplishment(text);
-            setError(undefined);
-          }}
-          placeholder="Même une petite victoire compte."
-          maxLength={1000}
-          accessibilityLabel="Ce que tu as accompli"
-          className="min-h-28"
-        />
-      </Field>
+          label="01 / LOOK BACK"
+          accessibilityLabel={questions[0]}
+          value={fields.accomplishment}
+          onChangeText={set.accomplishment}
+          placeholder="Aujourd’hui, je suis fier d’avoir..."
+          maxLength={REVIEW_MAX}
+          multiline
+          minHeight={150}
+        >
+          <Question title={questions[0]} description="Prends le temps de reconnaître ce que tu as réussi à faire, même les petites choses." />
+        </DaymarkField>
+      </Reveal>
 
-      <Field invalid={!!error}>
-        <Field.Label>{isToday ? 'Que pourrais-tu améliorer demain ?' : 'Que voulais-tu améliorer ensuite ?'}</Field.Label>
-        <Textarea
+      <Reveal index={2}>
+        <DaymarkField
           testID="review-improvement"
-          value={improvement}
-          onChangeText={(text) => {
-            setImprovement(text);
-            setError(undefined);
-          }}
-          placeholder="Une seule chose, concrète."
-          maxLength={1000}
-          accessibilityLabel="Ce que tu pourrais améliorer demain"
-          className="min-h-28"
-        />
-        <Field.Error errors={error ? [error] : undefined} />
-      </Field>
+          label="02 / LOOK FORWARD"
+          accessibilityLabel={questions[1]}
+          value={fields.improvement}
+          onChangeText={set.improvement}
+          placeholder="Demain, je pourrais..."
+          maxLength={REVIEW_MAX}
+          multiline
+          minHeight={150}
+        >
+          <Question title={questions[1]} description="Identifie une petite chose que tu aimerais faire différemment." />
+        </DaymarkField>
+      </Reveal>
 
-      <Button testID="review-save" size="lg" onPress={save}>
-        <Text>Enregistrer le bilan</Text>
-      </Button>
-    </Sheet>
+      <Reveal index={3} style={styles.mood}>
+        <Text style={styles.moodTitle} role="heading" maxFontSizeMultiplier={1.3}>
+          Comment s’est passée ta journée ? <Text style={styles.optional}>· facultatif</Text>
+        </Text>
+        <MoodSelector value={fields.mood} onChange={set.mood} />
+      </Reveal>
+    </DaymarkScreen>
   );
 }
+
+function Question({ title, description }: { title: string; description: string }) {
+  return (
+    <View style={styles.question}>
+      <Text style={styles.questionTitle} role="heading" maxFontSizeMultiplier={1.3}>
+        {title}
+      </Text>
+      <Text style={type.caption}>{description}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  intro: { gap: space.xs },
+  question: { gap: space.xxs, marginBottom: space.xxs },
+  questionTitle: { ...type.heading, fontSize: 21, lineHeight: 27, letterSpacing: -0.5 },
+  mood: { gap: space.sm },
+  moodTitle: { ...type.heading, fontSize: 17, lineHeight: 23 },
+  optional: { ...type.caption, color: dm.textMuted },
+  status: { alignItems: 'center', gap: 2 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  statusText: { ...type.caption, fontSize: 12.5, color: dm.textSecondary },
+  hint: { ...type.caption, fontSize: 12.5, color: dm.textMuted, textAlign: 'center' },
+});

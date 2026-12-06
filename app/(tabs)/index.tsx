@@ -1,95 +1,131 @@
 import { useRouter } from 'expo-router';
-import Info from 'lucide-react-native/icons/info';
-import LifeBuoy from 'lucide-react-native/icons/life-buoy';
-import NotebookPen from 'lucide-react-native/icons/notebook-pen';
-import Plus from 'lucide-react-native/icons/plus';
-import { View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
-import { Badge } from '@/components/atlas/panelui/badge/badge';
-import { DayProgress } from '@/components/dashboard/day-progress';
-import { FocusCard } from '@/components/dashboard/focus-card';
-import { ShortcutCard } from '@/components/dashboard/shortcut-card';
-import { TodayEmpty } from '@/components/dashboard/today-empty';
-import { TodayHeader } from '@/components/dashboard/today-header';
-import { Screen } from '@/components/layout/screen';
-import { TaskCard } from '@/components/tasks/task-card';
-import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
-import { Text } from '@/components/ui/text';
+import { useSQLiteContext } from 'expo-sqlite';
+import Settings from 'lucide-react-native/icons/settings';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import {
+  AddPriority,
+  FocusCard,
+  MomentumCard,
+  PersonalFocus,
+  PrioritiesEmpty,
+  RescueCard,
+  ReviewCard,
+} from '@/components/dashboard/cards';
+import { GlassButton } from '@/components/daymark/glass';
+import { haptic, Reveal } from '@/components/daymark/motion';
+import { SectionTitle, TabScreen } from '@/components/daymark/screen';
+import { PriorityCard } from '@/components/tasks/priority-card';
 import { MAX_DAILY_TASKS } from '@/constants';
-import { getProfile } from '@/database/repositories/profile';
-import { getReview } from '@/database/repositories/reviews';
-import { completedSessionsBetween } from '@/database/repositories/sessions';
-import { listTasks } from '@/database/repositories/tasks';
+import { getOpenRescue } from '@/database/repositories/rescue';
+import { setTaskCompleted } from '@/database/repositories/tasks';
+import { TrialReminder } from '@/features/premium/trial-reminder';
+import { useActiveFocus } from '@/hooks/use-active-focus';
+import { useDailyDashboard } from '@/hooks/use-daily-dashboard';
 import { useQuery } from '@/hooks/use-query';
-import { useToday } from '@/hooks/use-today';
-import { dayRange } from '@/utils/dates';
+import { momentPhrase, personalFocus } from '@/services/dashboardService';
+import { dm, motion, space, type } from '@/theme/daymark';
+import type { Task } from '@/types';
+import { formatLongDate } from '@/utils/dates';
 
+/** 07 — Today : comprendre sa journée en cinq secondes, puis passer à l'action. */
 export default function Today() {
+  const db = useSQLiteContext();
   const router = useRouter();
-  const today = useToday();
-  const profile = useQuery(getProfile, []);
-  const tasks = useQuery((db) => listTasks(db, today), [today]);
-  const reviewed = useQuery((db) => getReview(db, today) != null, [today]);
-  const focused = useQuery((db) => completedSessionsBetween(db, ...dayRange(today)).length > 0, [today]);
-  const done = tasks.filter((task) => task.completed).length;
+  const { today, tasks, day, review, answers } = useDailyDashboard();
+  const { session, rescue } = useActiveFocus();
+  const openRescue = useQuery(getOpenRescue, []);
+  const [error, setError] = useState<string | null>(null);
+  const focus = personalFocus(answers);
+
+  const toggle = (task: Task) => {
+    try {
+      setTaskCompleted(db, task.id, !task.completed);
+      setError(null);
+    } catch {
+      haptic.warn();
+      setError('Impossible d’enregistrer ce changement. Réessaie.');
+    }
+  };
 
   return (
-    <Screen>
-      <TodayHeader name={profile?.name || undefined} today={today} />
-
-      {tasks.length ? (
-        <>
-          <DayProgress done={done} total={tasks.length} focused={focused} reviewed={reviewed} />
-          <View className="gap-tight">
-            <Text variant="h4" className="pt-tight">
-              Tes priorités
+    <TabScreen testID="today">
+      <Reveal>
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <Text style={type.eyebrow}>{formatLongDate(today)}</Text>
+            <Text style={type.displayLarge} role="heading" maxFontSizeMultiplier={1.2}>
+              Aujourd’hui.
             </Text>
-            {tasks.map((task, i) => (
-              <Animated.View key={task.id} entering={FadeInDown.delay(60 * i).duration(350)} layout={LinearTransition}>
-                <TaskCard task={task} />
-              </Animated.View>
-            ))}
-            {tasks.length < MAX_DAILY_TASKS ? (
-              <Button testID="add-task" variant="secondary" onPress={() => router.push('/task/new')}>
-                <Icon as={Plus} size={18} />
-                <Text>Ajouter une priorité</Text>
-              </Button>
-            ) : (
-              <View testID="task-limit" className="flex-row gap-tight rounded-2xl bg-accent p-pad">
-                <Icon as={Info} size={18} className="mt-0.5 text-brand" />
-                <Text className="flex-1 text-sm text-foreground/70">
-                  Tu as tes {MAX_DAILY_TASKS} priorités du jour : c’est le maximum, volontairement. Mieux vaut trois choses faites que
-                  dix commencées.
-                </Text>
-              </View>
-            )}
+            <Text style={type.body}>{momentPhrase(new Date())}</Text>
           </View>
-        </>
-      ) : (
-        <TodayEmpty planningTime={profile?.planning_time} />
-      )}
+          <GlassButton icon={Settings} accessibilityLabel="Réglages" onPress={() => router.push('/settings')} testID="open-settings" />
+        </View>
+      </Reveal>
 
-      <FocusCard today={today} tasks={tasks} />
-      <ShortcutCard
-        testID="open-rescue"
-        icon={LifeBuoy}
-        title="Du mal à démarrer ?"
-        text="Active le Mode secours."
-        onPress={() => router.push('/rescue')}
-      />
-      <ShortcutCard
-        testID="open-review"
-        icon={NotebookPen}
-        title="Bilan du jour"
-        text={reviewed ? 'Relis-le ou complète-le.' : 'Deux questions, deux minutes.'}
-        aside={
-          <Badge variant={reviewed ? 'success' : 'outline'} size="sm" className="self-center rounded-full px-2">
-            {reviewed ? 'Fait' : 'À faire'}
-          </Badge>
-        }
-        onPress={() => router.push(`/review/${today}`)}
-      />
-    </Screen>
+      <TrialReminder />
+
+      <Reveal index={1}>
+        <MomentumCard day={day} />
+      </Reveal>
+
+      <Reveal index={2} style={styles.section}>
+        <SectionTitle
+          title="Tes priorités"
+          right={
+            <Text style={styles.counter} accessibilityLabel={`${tasks.length} priorités sur ${MAX_DAILY_TASKS}`}>
+              {tasks.length} / {MAX_DAILY_TASKS}
+            </Text>
+          }
+        />
+        {tasks.length ? (
+          tasks.map((task, i) => (
+            <Animated.View key={task.id} layout={LinearTransition.duration(motion.small)} entering={FadeIn.duration(motion.reveal)}>
+              <PriorityCard task={task} index={i} onToggle={() => toggle(task)} onEdit={() => router.push(`/task/${task.id}`)} />
+            </Animated.View>
+          ))
+        ) : (
+          <PrioritiesEmpty onDefine={() => router.push('/task/new')} />
+        )}
+        {tasks.length > 0 && tasks.length < MAX_DAILY_TASKS ? <AddPriority onPress={() => router.push('/task/new')} /> : null}
+        {error ? (
+          <Animated.Text entering={FadeIn} exiting={FadeOut} style={styles.error} role="alert">
+            {error}
+          </Animated.Text>
+        ) : null}
+      </Reveal>
+
+      <Reveal index={3}>
+        <FocusCard
+          focusSeconds={day.focusSeconds}
+          running={!!session}
+          onOpen={() => (rescue ? router.push('/rescue') : router.navigate('/focus'))}
+        />
+      </Reveal>
+
+      <Reveal index={4}>
+        <RescueCard resuming={!!openRescue} onOpen={() => router.push('/rescue')} />
+      </Reveal>
+
+      <Reveal index={5}>
+        <ReviewCard
+          status={review?.status === 'completed' ? 'done' : review ? 'draft' : 'todo'}
+          onOpen={() => router.push(`/review/${today}`)}
+        />
+      </Reveal>
+
+      <Reveal index={6}>
+        <PersonalFocus {...focus} />
+      </Reveal>
+    </TabScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  headerText: { flex: 1, gap: space.xs },
+  section: { gap: space.sm },
+  counter: { ...type.caption, fontFamily: type.heading.fontFamily, color: dm.textMuted, fontVariant: ['tabular-nums'] },
+  error: { ...type.caption, color: dm.danger },
+});

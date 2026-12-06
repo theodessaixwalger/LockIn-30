@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { DaymarkCTA } from '@/components/daymark/cta';
 import { GlassSurface } from '@/components/daymark/glass';
-import { FocusCore, PriorityObjects, ReflectionLoop } from '@/components/daymark/illustrations/method';
+import { FocusPillar, PriorityObjects, ReflectionLoop } from '@/components/daymark/illustrations/method';
 import { haptic, Reveal } from '@/components/daymark/motion';
 import { summarize, type OnboardingAnswers } from '@/services/onboardingService';
 import { dm, gutter, radius, space, type } from '@/theme/daymark';
@@ -22,7 +22,7 @@ const PILLARS = [
     label: 'FOCUS',
     title: 'Ton moment de focus',
     description: 'Accorde toute ton attention à une chose à la fois.',
-    Object: FocusCore,
+    Object: FocusPillar,
   },
   {
     number: '01',

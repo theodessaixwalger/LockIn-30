@@ -5,4 +5,8 @@ export interface AppConfig {
   scheme: string;
   version: string;
   bundleId: string;
+  /** Conditions d'utilisation (CGU / EULA). */
+  termsUrl: string;
+  /** Politique de confidentialité. */
+  privacyUrl: string;
 }

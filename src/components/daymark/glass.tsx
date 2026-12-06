@@ -2,7 +2,18 @@ import { BlurView } from 'expo-blur';
 import type { LucideIcon } from 'lucide-react-native';
 import Check from 'lucide-react-native/icons/check';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -102,7 +113,8 @@ export function GlassBottomSheet({ visible, onClose, children }: { visible: bool
 
   return (
     <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
-      <View style={styles.sheetRoot}>
+      {/* La feuille remonte au-dessus du clavier quand elle contient un champ. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.sheetRoot}>
         <Animated.View style={[fill, styles.veil, veil]}>
           <Pressable style={fill} onPress={onClose} accessibilityLabel="Fermer" role="button" />
         </Animated.View>
@@ -112,7 +124,7 @@ export function GlassBottomSheet({ visible, onClose, children }: { visible: bool
             {children}
           </GlassSurface>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -131,6 +143,8 @@ interface SelectionCardProps {
   meta?: string;
   /** Lumière propre à la carte : une valeur `backgroundImage` (dégradés). */
   tint?: string;
+  /** Pastille posée sur le bord haut de la carte (meilleure offre, prix de lancement). */
+  badge?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -149,6 +163,7 @@ export function GlassSelectionCard({
   multiple = false,
   meta,
   tint,
+  badge,
   testID,
   style,
 }: SelectionCardProps) {
@@ -211,7 +226,7 @@ export function GlassSelectionCard({
         testID={testID}
         role={multiple ? 'checkbox' : 'radio'}
         aria-checked={selected}
-        accessibilityLabel={[title, meta, description].filter(Boolean).join(', ')}
+        accessibilityLabel={[badge, title, meta, description].filter(Boolean).join(', ')}
         onPressIn={press.onPressIn}
         onPressOut={press.onPressOut}
         onPress={() => {
@@ -241,6 +256,13 @@ export function GlassSelectionCard({
           )}
         </Animated.View>
       </Pressable>
+      {badge ? (
+        <View pointerEvents="none" style={styles.badge}>
+          <Text style={styles.badgeText} maxFontSizeMultiplier={1.2}>
+            {badge}
+          </Text>
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -290,6 +312,17 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.2)',
   },
   indicatorSquare: { borderRadius: 7 },
+  badge: {
+    position: 'absolute',
+    top: -10,
+    right: space.md,
+    paddingHorizontal: space.xs + 2,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    backgroundImage: surfaces.cta.backgroundImage,
+    boxShadow: '0 6px 16px -6px rgba(151,133,255,0.8)',
+  },
+  badgeText: { ...type.eyebrow, fontSize: 9.5, lineHeight: 12, letterSpacing: 1.4, color: dm.deep },
   indicatorOn: {
     position: 'absolute',
     top: -1.5,

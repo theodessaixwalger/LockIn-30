@@ -6,7 +6,7 @@ import type { Profile } from '@/types';
 export function getProfile(db: SQLiteDatabase): Profile | null {
   return db.getFirstSync<Profile>(
     `SELECT name, main_goal, main_obstacles_json, daily_availability_minutes, planning_preference, planning_time,
-            current_onboarding_step, onboarding_started, onboarding_completed, completed_at
+            current_onboarding_step, onboarding_started, onboarding_completed, completed_at, created_at
      FROM user_profile WHERE id = 1`,
   );
 }

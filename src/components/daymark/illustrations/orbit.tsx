@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -10,6 +10,7 @@ import Animated, {
   useSharedValue,
   withDelay,
   withRepeat,
+  withSequence,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -31,13 +32,23 @@ export const TAU = Math.PI * 2;
 export type Clock = SharedValue<number>;
 
 /** Horloge 0 → 1 en boucle. Immobile (0) quand `active` est faux : animations réduites. */
+/** Faux : les horloges du sous-arbre s'arrêtent là où elles sont (onglet masqué, écran quitté). */
+export const ClocksRunning = createContext(true);
+
 export function useOrbitClock(active: boolean): Clock {
   const clock = useSharedValue(0);
+  const visible = useContext(ClocksRunning);
+  const running = active && visible;
   useEffect(() => {
-    if (!active) return;
-    clock.value = withRepeat(withTiming(1, { duration: PERIOD, easing: Easing.linear }), -1, false);
+    if (!running) return;
+    // Repart d'où l'horloge s'était arrêtée (pause, onglet quitté) : finit le tour, puis boucle de 0 à 1. Les
+    // fréquences étant entières, 1 et 0 donnent la même image : pas de saut.
+    clock.value = withSequence(
+      withTiming(1, { duration: (1 - clock.value) * PERIOD, easing: Easing.linear }),
+      withRepeat(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: PERIOD, easing: Easing.linear })), -1, false),
+    );
     return () => cancelAnimation(clock);
-  }, [active, clock]);
+  }, [running, clock]);
   return clock;
 }
 
@@ -422,6 +433,7 @@ export function GlassSphere({
   enter,
   lit,
   strength = 1,
+  dim,
 }: {
   size: number;
   /** Rayon, en fraction de la taille. */
@@ -432,6 +444,8 @@ export function GlassSphere({
   lit?: SharedValue<number>;
   /** Intensité du cœur. */
   strength?: number;
+  /** 0 → 1 : le cœur s'atténue (session en pause). */
+  dim?: SharedValue<number>;
 }) {
   const id = useSvgId();
   const c = size / 2;
@@ -445,7 +459,7 @@ export function GlassSphere({
     const on = interpolate(enter.value, [0.3, 1], [0, 1], Extrapolation.CLAMP);
     const boost = lit ? lit.value : 0;
     return {
-      opacity: on * (0.88 + 0.12 * breath),
+      opacity: on * (0.88 + 0.12 * breath) * (dim ? 1 - 0.62 * dim.value : 1),
       transform: [{ scale: 0.96 + 0.045 * breath + 0.22 * boost }],
     };
   });

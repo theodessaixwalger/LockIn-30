@@ -16,6 +16,11 @@ export function remainingMs(session: Timing, now: number): number {
   return Math.max(0, endsAt(session) - (session.paused_at ?? now));
 }
 
+/** Temps de travail accompli, pauses exclues, plafonné à la durée prévue. */
+export function elapsedMs(session: Timing, now: number): number {
+  return Math.max(0, session.duration_seconds * 1000 - remainingMs(session, now));
+}
+
 /** La session tourne et son temps est écoulé. */
 export function isDue(session: Timing, now: number): boolean {
   return session.paused_at == null && remainingMs(session, now) === 0;

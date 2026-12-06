@@ -42,6 +42,13 @@ export function formatLongDate(key: string, today: string = dayKey()): string {
   return capitalize(format.format(parseDay(key)));
 }
 
+const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+
+/** '2026-12' → « Décembre 2026 ». */
+export function formatMonth(month: string): string {
+  return capitalize(monthYear.format(parseDay(`${month}-01`)));
+}
+
 /** « Lun. » */
 export function formatWeekday(key: string): string {
   return capitalize(shortWeekday.format(parseDay(key)));

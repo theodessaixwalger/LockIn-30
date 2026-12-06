@@ -3,6 +3,8 @@
 export type Category = 'studies' | 'work' | 'personal' | 'sport' | 'other';
 export type Mood = 'great' | 'good' | 'average' | 'difficult';
 export type SessionStatus = 'active' | 'completed' | 'cancelled';
+export type ReviewStatus = 'draft' | 'completed';
+export type RescueStatus = 'draft' | 'running' | 'paused' | 'completed' | 'cancelled';
 
 /** Valeurs brutes : services/onboardingService.ts les valide (parseAnswers) avant usage. */
 export interface Profile {
@@ -19,15 +21,17 @@ export interface Profile {
   onboarding_started: number;
   onboarding_completed: number;
   completed_at: number | null;
+  /** Première utilisation : début de la période « Tout » de Progress. */
+  created_at: number;
 }
 
 export interface Task {
   id: number;
   title: string;
   description: string | null;
-  category: Category;
+  category: Category | null;
   /** Minutes. */
-  estimated_duration: number;
+  estimated_duration: number | null;
   task_date: string;
   completed: number;
   completed_at: number | null;
@@ -40,6 +44,8 @@ export interface FocusSession {
   task_id: number | null;
   /** Durée prévue. */
   duration_seconds: number;
+  /** Durée accomplie, pauses exclues : renseignée quand la session est terminée. */
+  actual_duration_seconds: number | null;
   started_at: number;
   ended_at: number | null;
   status: SessionStatus;
@@ -49,6 +55,7 @@ export interface FocusSession {
   paused_ms: number;
   rescue_action: string | null;
   created_at: number;
+  updated_at: number;
 }
 
 export interface Review {
@@ -57,6 +64,24 @@ export interface Review {
   accomplishment: string;
   improvement: string;
   mood: Mood | null;
+  /** Seuls les bilans complétés (les deux réponses) comptent dans la progression. */
+  status: ReviewStatus;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface RescueSession {
+  id: number;
+  task_id: number | null;
+  original_task_title: string;
+  first_action: string;
+  /** Session de focus qui porte le minuteur, dès le démarrage. */
+  focus_session_id: number | null;
+  planned_duration_seconds: number;
+  actual_duration_seconds: number | null;
+  started_at: number | null;
+  completed_at: number | null;
+  status: RescueStatus;
   created_at: number;
   updated_at: number;
 }

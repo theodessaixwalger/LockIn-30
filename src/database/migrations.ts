@@ -102,16 +102,78 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE user_profile DROP COLUMN main_obstacle;
   ALTER TABLE user_profile DROP COLUMN daily_availability;
   `,
+  // v3 : écrans 07 à 12 (Dashboard.md). Catégorie et durée d'une priorité facultatives, durée réelle des sessions,
+  // bilans brouillon ou complétés, sessions Rescue.
+  `
+  -- SQLite ne sait pas rendre une colonne facultative : la table est reconstruite, ids compris.
+  CREATE TABLE daily_tasks_v3 (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    description TEXT,
+    category TEXT CHECK (category IN ('studies', 'work', 'personal', 'sport', 'other')),
+    estimated_duration INTEGER CHECK (estimated_duration > 0),
+    task_date TEXT NOT NULL,
+    completed INTEGER NOT NULL DEFAULT 0,
+    completed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  INSERT INTO daily_tasks_v3 (id, title, description, category, estimated_duration, task_date, completed, completed_at, created_at, updated_at)
+    SELECT id, title, description, category, estimated_duration, task_date, completed, completed_at, created_at, updated_at FROM daily_tasks;
+  DROP TABLE daily_tasks;
+  ALTER TABLE daily_tasks_v3 RENAME TO daily_tasks;
+  CREATE INDEX daily_tasks_by_date ON daily_tasks (task_date);
+
+  -- Durée réellement accomplie : celle prévue pour une session allée à son terme, moins pour une session terminée en avance.
+  ALTER TABLE focus_sessions ADD COLUMN actual_duration_seconds INTEGER CHECK (actual_duration_seconds >= 0);
+  ALTER TABLE focus_sessions ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+  UPDATE focus_sessions SET
+    actual_duration_seconds = CASE WHEN status = 'completed' THEN duration_seconds END,
+    updated_at = COALESCE(ended_at, paused_at, created_at);
+
+  -- Seul un bilan complet (les deux réponses) compte : les anciens bilans à une seule réponse deviennent des brouillons.
+  ALTER TABLE daily_reviews ADD COLUMN status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'completed'));
+  UPDATE daily_reviews SET status = 'completed' WHERE accomplishment <> '' AND improvement <> '';
+
+  -- Le minuteur d'un Rescue est une session de focus (focus_session_id) : un seul moteur, un temps compté une fois.
+  CREATE TABLE rescue_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER REFERENCES daily_tasks (id) ON DELETE SET NULL,
+    original_task_title TEXT NOT NULL,
+    first_action TEXT NOT NULL DEFAULT '',
+    focus_session_id INTEGER REFERENCES focus_sessions (id),
+    planned_duration_seconds INTEGER NOT NULL CHECK (planned_duration_seconds > 0),
+    actual_duration_seconds INTEGER CHECK (actual_duration_seconds >= 0),
+    started_at INTEGER,
+    completed_at INTEGER,
+    status TEXT NOT NULL CHECK (status IN ('draft', 'running', 'paused', 'completed', 'cancelled')),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX rescue_sessions_by_created ON rescue_sessions (created_at);
+  -- Un seul Rescue ouvert (brouillon, en cours ou en pause) à la fois.
+  CREATE UNIQUE INDEX rescue_sessions_one_open ON rescue_sessions ((status IN ('draft', 'running', 'paused')))
+    WHERE status IN ('draft', 'running', 'paused');
+  `,
 ];
 
-/** onInit du SQLiteProvider : réglages de connexion, puis migrations manquantes, chacune dans sa transaction. */
+/**
+ * onInit du SQLiteProvider : réglages de connexion, puis migrations manquantes, chacune dans sa transaction.
+ * Clés étrangères coupées le temps des migrations (procédure SQLite pour reconstruire une table : sinon, supprimer
+ * l'ancienne déclencherait ON DELETE SET NULL), vérifiées avant chaque validation, puis rétablies.
+ */
 export async function migrate(db: SQLiteDatabase) {
-  db.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-  const current = db.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
-  MIGRATIONS.slice(current).forEach((sql, i) => {
-    db.withTransactionSync(() => {
-      db.execSync(sql);
-      db.execSync(`PRAGMA user_version = ${current + i + 1}`);
+  db.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF;');
+  try {
+    const current = db.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
+    MIGRATIONS.slice(current).forEach((sql, i) => {
+      db.withTransactionSync(() => {
+        db.execSync(sql);
+        if (db.getFirstSync('PRAGMA foreign_key_check')) throw new Error(`Migration ${current + i + 1} : clé étrangère invalide.`);
+        db.execSync(`PRAGMA user_version = ${current + i + 1}`);
+      });
     });
-  });
+  } finally {
+    db.execSync('PRAGMA foreign_keys = ON;');
+  }
 }

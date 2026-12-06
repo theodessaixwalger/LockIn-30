@@ -13,9 +13,8 @@ Composants et ressources issus de bibliothèques tierces (registre Component Atl
 
 - Licence : LicenseRef-Personnel (création personnelle, libre d’usage)
   - Source : registre Component Atlas, `saas-premium-ui/theme`
-  - Éléments : tokens (couleurs, rayons, ombres, verre, courbes d’animation) ; composants web recréés en React Native
-    (bouton pill blanc, bouton accent bleu, contrôle segmenté, point de statut, cartes de l’écran de démo « habitudes »,
-    cadran du minuteur de la démo « entraînement »)
+  - Éléments : choix de la police Geist et structure des tokens de `theme.json`. Depuis DAYMARK, plus aucune couleur
+    ni aucun composant du thème n’est utilisé.
 
 ## Mobile Base
 
@@ -29,4 +28,4 @@ Composants et ressources issus de bibliothèques tierces (registre Component Atl
 - Licence : MIT
   - Mention : Conserver la notice MIT : Copyright (c) 2026 Khalid Abdi
   - Source : https://github.com/panel-ui/PanelUI/blob/a12bb3a35f44f56fc13c4c8aecb6e824f92e2af4/apps/docs/public/r/cn.json
-  - Éléments : Cn, Refs, Use Direction, Text, Card, Progress, Empty State, Countdown, Badge, Radio Group, Label, Separator, Field
+  - Éléments : Cn, Refs, Use Direction, Text, Radio Group, Label, Separator, Field (écran des réglages)

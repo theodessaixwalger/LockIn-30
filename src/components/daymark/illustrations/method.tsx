@@ -137,7 +137,7 @@ const FOCUS_RING: RingSpec[] = [
  * 01 FOCUS : noyau de chrome circulaire, centre violet lumineux, enveloppe de verre, un anneau orbital. La lueur
  * reste dans le trou du tore : le chrome domine, la lumière vient de l'intérieur.
  */
-export function FocusCore({ size, delay = 0 }: { size: number; delay?: number }) {
+export function FocusPillar({ size, delay = 0 }: { size: number; delay?: number }) {
   const { clock, enter, style } = useSculpture(size, delay);
   const glow = useAnimatedStyle(() => ({
     opacity: interpolate(enter.value, [0.3, 1], [0, 1], Extrapolation.CLAMP),

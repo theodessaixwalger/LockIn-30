@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { endsAt, formatClock, isDue, remainingMs, resumed } from './focusService';
+import { elapsedMs, endsAt, formatClock, isDue, remainingMs, resumed } from './focusService';
 
 const MIN = 60_000;
 const running = { started_at: 0, duration_seconds: 25 * 60, paused_at: null, paused_ms: 0 };
@@ -27,6 +27,13 @@ test('une pause fige le temps, la reprise décale la fin', () => {
   assert.equal(endsAt(back), 55 * MIN);
   // Reprendre une session qui ne l'est pas ne change rien.
   assert.deepEqual(resumed(running, 5 * MIN), { paused_at: null, paused_ms: 0 });
+});
+
+test('temps accompli : pauses exclues, plafonné à la durée prévue', () => {
+  assert.equal(elapsedMs(running, 7 * MIN), 7 * MIN);
+  assert.equal(elapsedMs({ ...running, paused_at: 10 * MIN }, 40 * MIN), 10 * MIN);
+  assert.equal(elapsedMs({ ...running, paused_ms: 30 * MIN }, 40 * MIN), 10 * MIN);
+  assert.equal(elapsedMs(running, 3 * 60 * MIN), 25 * MIN);
 });
 
 test('affichage du minuteur', () => {
